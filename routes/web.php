@@ -24,6 +24,9 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// Public Pricing page for visitors and subscribers
+Route::get('/pricing', PricingPlans::class)->name('pricing');
+
 // Health check endpoint for host verification & uptime monitoring
 Route::get('/health', function () {
     $dbOk = false;
@@ -101,9 +104,6 @@ Route::middleware('auth')->group(function () {
 
     // GEO Monitoring & Closed Loop Routes
     Route::get('/projects/{project}/geo', GeoDashboard::class)->name('projects.geo');
-
-    // Billing & Plans
-    Route::get('/pricing', PricingPlans::class)->name('pricing');
 
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {

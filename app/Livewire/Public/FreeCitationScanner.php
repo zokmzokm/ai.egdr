@@ -64,14 +64,14 @@ class FreeCitationScanner extends Component
         $this->errorMessage = null;
         $this->scanResult = null;
 
-        // Rate limit: 3 scans per IP per day
+        // Rate limit: 15 scans per IP per day (with testing reset capability)
         $ip = request()->ip() ?: '127.0.0.1';
         $key = 'free-scanner:'.$ip;
 
-        if (RateLimiter::tooManyAttempts($key, 3)) {
+        if (RateLimiter::tooManyAttempts($key, 15)) {
             $seconds = RateLimiter::availableIn($key);
             $hours = ceil($seconds / 3600);
-            $this->errorMessage = 'لقد استنفدت الحد المجاني لهذا اليوم (3 فحوصات). يمكنك الترقية الآن للرصد اللامحدود وإصلاح موقعك تلقائياً.';
+            $this->errorMessage = 'لقد استنفدت الحد المجاني الفوري لهذا اليوم. يمكنك الترقية الآن للرصد اللامحدود وإصلاح موقعك تلقائياً أو إعادة تعيين التجربة.';
             $this->showPaywallModal = true;
 
             return;
@@ -119,6 +119,15 @@ class FreeCitationScanner extends Component
     public function openPaywall()
     {
         $this->showPaywallModal = true;
+    }
+
+    public function resetAttempts()
+    {
+        $ip = request()->ip() ?: '127.0.0.1';
+        RateLimiter::clear('free-scanner:'.$ip);
+        $this->errorMessage = null;
+        $this->showPaywallModal = false;
+        session()->flash('scanner_message', 'تم إعادة تعيين محاولات الفحص بنجاح! يمكنك الفحص الآن.');
     }
 
     public function closePaywall()

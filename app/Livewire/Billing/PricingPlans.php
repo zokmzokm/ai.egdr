@@ -34,6 +34,9 @@ class PricingPlans extends Component
     public function selectPlan(int $planId)
     {
         $this->selectedPlanId = $planId;
+        if (! auth()->check()) {
+            return redirect()->route('register', ['plan' => $planId]);
+        }
         $this->showCheckoutModal = true;
         $this->isSubmitted = false;
     }

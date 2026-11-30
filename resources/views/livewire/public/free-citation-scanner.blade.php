@@ -15,15 +15,27 @@
             </p>
         </div>
 
+        @if (session('scanner_message'))
+            <div class="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold flex items-center gap-2">
+                <span>✓</span>
+                <span>{{ session('scanner_message') }}</span>
+            </div>
+        @endif
+
         @if ($errorMessage)
-            <div class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold flex items-center justify-between gap-4">
+            <div class="mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">🔒</span>
                     <span>{{ $errorMessage }}</span>
                 </div>
-                <button wire:click="openPaywall" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap shadow-lg shadow-indigo-600/30 transition">
-                    ترقية الآن ⚡
-                </button>
+                <div class="flex items-center gap-2">
+                    <button wire:click="resetAttempts" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-2 rounded-xl text-xs whitespace-nowrap border border-slate-700 transition">
+                        🔄 إعادة تعيين التجربة
+                    </button>
+                    <button wire:click="openPaywall" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs whitespace-nowrap shadow-lg shadow-indigo-600/30 transition">
+                        ترقية الآن ⚡
+                    </button>
+                </div>
             </div>
         @endif
 
