@@ -6,6 +6,7 @@ use App\Models\Gateway;
 use App\Models\Payment;
 use App\Models\Setting;
 use App\Services\Ai\AiService;
+use App\Services\Payment\FawaterakService;
 use App\Services\Payment\InstaPayService;
 use Exception;
 use Livewire\Component;
@@ -97,6 +98,16 @@ class GatewaysManager extends Component
                 $this->testStatus[$gatewayId] = [
                     'success' => true,
                     'message' => "الاتصال ناجح! استغرق {$duration}ms. الرد: \"{$res['text']}\"",
+                ];
+            } elseif ($gateway->type === 'payment' && $gateway->driver === 'fawaterak') {
+                $fawaterak = new FawaterakService($gateway->credentials, $gateway->settings);
+                $res = $fawaterak->testConnection();
+                $duration = (int) ((microtime(true) - $startTime) * 1000);
+                $methods = implode('، ', array_slice($res['methods'] ?? [], 0, 4));
+
+                $this->testStatus[$gatewayId] = [
+                    'success' => true,
+                    'message' => "الاتصال بفواتيرك ناجح ({$duration}ms)! وسائل الدفع المتاحة: {$methods}",
                 ];
             } else {
                 $this->testStatus[$gatewayId] = [

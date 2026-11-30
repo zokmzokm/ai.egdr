@@ -89,26 +89,45 @@
                     <form wire:submit="checkout" class="space-y-4 text-right">
                         <div>
                             <label class="block text-xs font-semibold text-slate-300 mb-2">اختر طريقة الدفع المفضلة:</label>
-                            <div class="grid grid-cols-3 gap-2">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <label class="p-3 rounded-xl border cursor-pointer text-center transition {{ $paymentMethod === 'fawaterak' ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-lg shadow-indigo-600/10' : 'bg-slate-950 border-slate-800 text-slate-400' }}">
+                                    <input type="radio" wire:model.live="paymentMethod" value="fawaterak" class="hidden">
+                                    <span class="text-xs font-bold block text-indigo-400">⚡ فواتيرك</span>
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">كروت ومحافظ وفوري</span>
+                                </label>
+
                                 <label class="p-3 rounded-xl border cursor-pointer text-center transition {{ $paymentMethod === 'card' ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400' }}">
                                     <input type="radio" wire:model.live="paymentMethod" value="card" class="hidden">
-                                    <span class="text-xs font-bold block">💳 كروت بنكية</span>
-                                    <span class="text-[10px] text-slate-500">ميزة / فيزا</span>
+                                    <span class="text-xs font-bold block">💳 كروت Paymob</span>
+                                    <span class="text-[10px] text-slate-500 block mt-0.5">ميزة / فيزا</span>
                                 </label>
 
                                 <label class="p-3 rounded-xl border cursor-pointer text-center transition {{ $paymentMethod === 'wallet' ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400' }}">
                                     <input type="radio" wire:model.live="paymentMethod" value="wallet" class="hidden">
                                     <span class="text-xs font-bold block">📱 محفظة ذكية</span>
-                                    <span class="text-[10px] text-slate-500">فودافون كاش</span>
+                                    <span class="text-[10px] text-slate-500 block mt-0.5">فودافون كاش</span>
                                 </label>
 
                                 <label class="p-3 rounded-xl border cursor-pointer text-center transition {{ $paymentMethod === 'instapay' ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-400' }}">
                                     <input type="radio" wire:model.live="paymentMethod" value="instapay" class="hidden">
                                     <span class="text-xs font-bold block">⚡ تحويل InstaPay</span>
-                                    <span class="text-[10px] text-slate-500">فوري ومجاني</span>
+                                    <span class="text-[10px] text-slate-500 block mt-0.5">فوري ومجاني</span>
                                 </label>
                             </div>
                         </div>
+
+                        @if ($paymentMethod === 'fawaterak')
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+                                <p class="text-slate-300 leading-relaxed">
+                                    سيتم تحويلك إلى صفحة الدفع الآمنة لبوابة <strong>فواتيرك (Fawaterak)</strong> لإتمام السداد عبر:
+                                </p>
+                                <div class="flex flex-wrap gap-2 text-[11px] text-indigo-300 font-semibold pt-1">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20">💳 كروت فيزا وميزة وماستركارد</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20">📱 فودافون كاش ومحافظ المحمول</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20">🏪 كود دفع فوري وأمان</span>
+                                </div>
+                            </div>
+                        @endif
 
                         @if ($paymentMethod === 'instapay')
                             <!-- InstaPay Manual Instructions -->

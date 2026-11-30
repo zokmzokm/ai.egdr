@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Billing\PaymentWebhookController;
 use App\Livewire\Admin\GatewaysManager;
 use App\Livewire\Articles\ArticleEditor;
 use App\Livewire\Billing\PricingPlans;
@@ -54,6 +55,17 @@ Route::get('/health', function () {
         'timestamp' => now()->toIso8601String(),
     ], $status === 'healthy' ? 200 : 503);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Payment Webhooks & Public Billing Callbacks
+|--------------------------------------------------------------------------
+*/
+
+Route::post('/webhooks/fawaterak', [PaymentWebhookController::class, 'handleFawaterak'])->name('webhooks.fawaterak');
+Route::post('/webhooks/paymob', [PaymentWebhookController::class, 'handlePaymob'])->name('webhooks.paymob');
+Route::get('/billing/fawaterak/callback', [PaymentWebhookController::class, 'fawaterakCallback'])->name('billing.fawaterak.callback');
+Route::match(['get', 'post'], '/billing/mock-fawaterak', [PaymentWebhookController::class, 'mockCheckout'])->name('billing.mock-fawaterak');
 
 /*
 |--------------------------------------------------------------------------

@@ -199,6 +199,7 @@
                                 <option value="dataforseo">DataForSEO (Google Organic & AI Overviews)</option>
                                 <option value="serpapi">SerpAPI</option>
                             @elseif ($type === 'payment')
+                                <option value="fawaterak">Fawaterak - فواتيرك (كروت ومحافظ وفوري)</option>
                                 <option value="paymob">Paymob (كروت ومحافظ)</option>
                                 <option value="fawry">Fawry</option>
                                 <option value="instapay">InstaPay (يدوي)</option>

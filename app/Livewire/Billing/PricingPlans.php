@@ -4,6 +4,7 @@ namespace App\Livewire\Billing;
 
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Services\Payment\FawaterakService;
 use App\Services\Payment\InstaPayService;
 use App\Services\Payment\PaymobService;
 use Livewire\Component;
@@ -12,7 +13,7 @@ class PricingPlans extends Component
 {
     public ?int $selectedPlanId = null;
 
-    public string $paymentMethod = 'card'; // card, wallet, instapay
+    public string $paymentMethod = 'fawaterak'; // fawaterak, card, wallet, instapay
 
     // InstaPay form fields
     public string $senderName = '';
@@ -41,11 +42,38 @@ class PricingPlans extends Component
     {
         $this->validate([
             'selectedPlanId' => 'required|exists:plans,id',
-            'paymentMethod' => 'required|in:card,wallet,instapay',
+            'paymentMethod' => 'required|in:fawaterak,card,wallet,instapay',
         ]);
 
         $plan = Plan::findOrFail($this->selectedPlanId);
         $user = auth()->user();
+
+        if ($this->paymentMethod === 'fawaterak') {
+            $fawaterak = new FawaterakService;
+            $checkout = $fawaterak->initiatePayment($plan->price_egp, [
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone ?: '01000000000',
+            ], [
+                'plan_name' => $plan->name,
+                'plan_id' => $plan->id,
+            ]);
+
+            Payment::create([
+                'user_id' => $user->id,
+                'plan_id' => $plan->id,
+                'gateway' => 'fawaterak',
+                'gateway_ref' => $checkout['gateway_ref'] ?? null,
+                'amount_egp' => $plan->price_egp,
+                'type' => 'subscription',
+                'status' => 'pending',
+                'meta' => [
+                    'invoice_key' => $checkout['invoice_key'] ?? null,
+                ],
+            ]);
+
+            return redirect()->away($checkout['redirect_url']);
+        }
 
         if ($this->paymentMethod === 'instapay') {
             $this->validate([
