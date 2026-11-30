@@ -133,8 +133,8 @@
                                 </td>
                                 <td class="p-4">
                                     <div class="flex items-center gap-2">
-                                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm {{ $art->seo_score >= 80 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ($art->seo_score >= 50 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30') }}">
-                                            {{ $art->seo_score }}
+                                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm {{ $art->score >= 80 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ($art->score >= 50 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30') }}">
+                                            {{ $art->score }}
                                         </div>
                                         <span class="text-[10px] text-slate-500">/ 100</span>
                                     </div>

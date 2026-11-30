@@ -94,7 +94,7 @@ class ArticlesManager extends Component
         // Calculate statistics
         $totalArticles = Article::where('user_id', $user->id)->count();
         $publishedArticles = Article::where('user_id', $user->id)->where('status', 'published')->count();
-        $avgScore = round(Article::where('user_id', $user->id)->avg('seo_score') ?: 0);
+        $avgScore = round(Article::where('user_id', $user->id)->avg('score') ?: 0);
 
         return view('livewire.articles.articles-manager', [
             'articles' => $articles,

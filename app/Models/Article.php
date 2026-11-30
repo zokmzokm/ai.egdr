@@ -56,4 +56,9 @@ class Article extends Model
     {
         return $this->hasMany(ArticleVersion::class)->latest();
     }
+
+    public function getSeoScoreAttribute(): int
+    {
+        return $this->score ?? 0;
+    }
 }
