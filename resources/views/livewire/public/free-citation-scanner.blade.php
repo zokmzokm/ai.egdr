@@ -122,14 +122,45 @@
                         <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
                             تتيح لك منصة **Eyes** توليد كتل الإجابة المباشرة (Direct-Answer Blocks) ونشرها فوراً على ووردبريس مع بيانات Schema المترابطة، ليرتفع موقعك ويكون المصدر الأول المقتبس في ChatGPT وPerplexity.
                         </p>
-                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                            <button wire:click="openPaywall" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg shadow-indigo-600/30 transition">
-                                اشترك وفعل الإصلاح التلقائي الآن 🚀
-                            </button>
-                            <a href="{{ route('pricing') }}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
-                                استعراض كافة الباقات
-                            </a>
-                        </div>
+
+                        @auth
+                            <!-- Logged-in User Action (Uses their existing balance/subscription) -->
+                            <div class="p-4 rounded-2xl bg-indigo-950/60 border border-indigo-500/30 max-w-lg mx-auto text-center space-y-2">
+                                <div class="text-xs text-indigo-300 font-bold flex items-center justify-center gap-2">
+                                    <span>👤 مرحباً بك <strong>{{ auth()->user()->name }}</strong></span>
+                                    <span>•</span>
+                                    <span class="text-amber-300">رصيدك المتاح: <strong>{{ auth()->user()->ai_credits_balance }}</strong> نقطة AI</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300">
+                                    أنت مشترك ومسجل بالفعل! يمكنك سد هذه الفجوة فوراً وصياغة المقال المتصدر برصيدك بنقرة زر واحدة.
+                                </p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <button wire:click="fixWithMyCredits" wire:loading.attr="disabled"
+                                        class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-xs sm:text-sm px-7 py-3.5 rounded-xl shadow-xl shadow-emerald-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                                    <span wire:loading.remove wire:target="fixWithMyCredits">✍️ سد الفجوة واكتب المقال المتصدر برصيدك الآن 🚀</span>
+                                    <span wire:loading wire:target="fixWithMyCredits">جاري تجهيز المحرر الذكي...</span>
+                                </button>
+                                <a href="{{ route('dashboard') }}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-5 py-3.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                                    <span>📊</span>
+                                    <span>الانتقال للوحة التحكم</span>
+                                </a>
+                            </div>
+                        @else
+                            <!-- Guest User Action -->
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <a href="{{ route('register') }}" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg shadow-indigo-600/30 transition">
+                                    ابدأ مجاناً (10 نقاط AI هدية لسد الفجوة) 🚀
+                                </a>
+                                <a href="{{ route('login') }}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition">
+                                    تسجيل الدخول لحسابك
+                                </a>
+                                <button wire:click="openPaywall" class="text-xs text-indigo-400 hover:underline px-3 py-2 cursor-pointer">
+                                    أو استعراض باقات الاشتراك
+                                </button>
+                            </div>
+                        @endauth
                     </div>
                 @endif
             </div>

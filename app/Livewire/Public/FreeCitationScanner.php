@@ -64,20 +64,21 @@ class FreeCitationScanner extends Component
         $this->errorMessage = null;
         $this->scanResult = null;
 
-        // Rate limit: 15 scans per IP per day (with testing reset capability)
-        $ip = request()->ip() ?: '127.0.0.1';
-        $key = 'free-scanner:'.$ip;
+        // Rate limit for guests only: 15 scans per IP per day (authenticated users have unlimited scanning)
+        if (! auth()->check()) {
+            $ip = request()->ip() ?: '127.0.0.1';
+            $key = 'free-scanner:'.$ip;
 
-        if (RateLimiter::tooManyAttempts($key, 15)) {
-            $seconds = RateLimiter::availableIn($key);
-            $hours = ceil($seconds / 3600);
-            $this->errorMessage = 'لقد استنفدت الحد المجاني الفوري لهذا اليوم. يمكنك الترقية الآن للرصد اللامحدود وإصلاح موقعك تلقائياً أو إعادة تعيين التجربة.';
-            $this->showPaywallModal = true;
+            if (RateLimiter::tooManyAttempts($key, 15)) {
+                $seconds = RateLimiter::availableIn($key);
+                $this->errorMessage = 'لقد استنفدت الحد المجاني الفوري لهذا اليوم كزائر. سجل دخولك الآن أو اشترك للاستخدام اللامحدود.';
+                $this->showPaywallModal = true;
 
-            return;
+                return;
+            }
+
+            RateLimiter::hit($key, 86400); // 24 hours
         }
-
-        RateLimiter::hit($key, 86400); // 24 hours
 
         $this->isScanning = true;
         $cleanDomain = strtolower(trim(preg_replace('#^https?://#', '', rtrim($this->domain, '/'))));
@@ -114,6 +115,48 @@ class FreeCitationScanner extends Component
         } finally {
             $this->isScanning = false;
         }
+    }
+
+    public function fixWithMyCredits()
+    {
+        if (! auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        if (! $this->scanResult) {
+            return;
+        }
+
+        $user = auth()->user();
+        $cleanDomain = $this->scanResult['domain'];
+        $cleanQuestion = $this->scanResult['question'];
+
+        // Find or create project for user
+        $project = \App\Models\Project::firstOrCreate(
+            ['user_id' => $user->id, 'domain' => $cleanDomain],
+            [
+                'name' => $cleanDomain,
+                'default_location_code' => 2818,
+                'dialect' => 'fusha',
+            ]
+        );
+
+        // Find or create keyword for project
+        $keyword = \App\Models\Keyword::firstOrCreate(
+            ['project_id' => $project->id, 'keyword' => $cleanQuestion],
+            [
+                'location_code' => $project->default_location_code,
+                'language_code' => 'ar',
+                'last_checked_at' => now(),
+            ]
+        );
+
+        session()->flash('status', 'تم نقل بيانات الفحص إلى المحرر الذكي بنجاح! يمكنك الآن صياغة المقال المتصدر واستخدام رصيدك.');
+
+        return redirect()->route('articles.create', [
+            'project' => $project->id,
+            'keywordId' => $keyword->id,
+        ]);
     }
 
     public function openPaywall()
