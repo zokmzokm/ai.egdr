@@ -33,6 +33,9 @@
                     <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white' : '' }}">
                         المشاريع
                     </a>
+                    <a href="{{ route('pricing') }}" class="px-3 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('pricing') ? 'bg-slate-800 text-white' : '' }}">
+                        الباقات والأسعار
+                    </a>
                     @if (auth()->user()?->is_admin)
                         <a href="{{ route('admin.gateways') }}" class="px-3 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300' : '' }}">
                             ⚙️ إدارة البوابات (Admin)

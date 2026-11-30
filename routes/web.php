@@ -79,6 +79,23 @@ Route::middleware('auth')->group(function () {
 
     // GEO Monitoring & Closed Loop Routes
     Route::get('/projects/{project}/geo', \App\Livewire\Geo\GeoDashboard::class)->name('projects.geo');
+
+    // Billing & Plans
+    Route::get('/pricing', \App\Livewire\Billing\PricingPlans::class)->name('pricing');
+
+    // llms.txt & llms-full.txt Generator Route
+    Route::get('/projects/{project}/llms.txt', function (\App\Models\Project $project) {
+        if ($project->user_id !== auth()->id() && !auth()->user()->is_admin) {
+            abort(403);
+        }
+        $full = request()->boolean('full');
+        $content = \App\Services\Seo\LlmsTxtGeneratorService::generate($project, $full);
+
+        return response($content, 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => 'inline; filename="llms.txt"',
+        ]);
+    })->name('projects.llmstxt');
 });
 
 /*

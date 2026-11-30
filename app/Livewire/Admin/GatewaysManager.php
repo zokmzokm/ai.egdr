@@ -127,12 +127,32 @@ class GatewaysManager extends Component
         session()->flash('settings_success', 'تم تحديث الإعدادات وسعر الصرف بنجاح!');
     }
 
+    public function approveInstaPay(int $paymentId)
+    {
+        $payment = \App\Models\Payment::findOrFail($paymentId);
+        $insta = new \App\Services\Payment\InstaPayService();
+        $insta->approvePayment($payment);
+
+        session()->flash('success', "تم اعتماد التحويل وتفعيل اشتراك {$payment->user->name} بنجاح!");
+    }
+
+    public function rejectInstaPay(int $paymentId)
+    {
+        $payment = \App\Models\Payment::findOrFail($paymentId);
+        $insta = new \App\Services\Payment\InstaPayService();
+        $insta->rejectPayment($payment, 'البيانات غير مطابقة');
+
+        session()->flash('success', "تم رفض الطلب.");
+    }
+
     public function render()
     {
         $gateways = Gateway::orderBy('type')->orderBy('sort')->get();
+        $pendingPayments = \App\Models\Payment::where('status', 'pending')->with(['user', 'plan'])->latest()->get();
 
         return view('livewire.admin.gateways-manager', [
             'gateways' => $gateways,
+            'pendingPayments' => $pendingPayments,
         ])->layout('layouts.app', ['title' => 'إدارة البوابات والمفاتيح']);
     }
 }

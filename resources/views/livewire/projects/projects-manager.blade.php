@@ -136,6 +136,11 @@
                         </div>
 
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('projects.llmstxt', ['project' => $selectedProject->id]) }}" target="_blank"
+                                class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                                <span>🤖</span>
+                                <span>عرض llms.txt</span>
+                            </a>
                             <a href="{{ route('projects.geo', ['project' => $selectedProject->id]) }}"
                                 class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white font-bold text-xs px-4 py-2 rounded-xl border border-indigo-500/30 transition flex items-center gap-1.5 whitespace-nowrap">
                                 <span>📡</span>

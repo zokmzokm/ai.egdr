@@ -89,6 +89,50 @@
                 </div>
             @endif
 
+            <!-- Pending InstaPay Review Section -->
+            @if ($pendingPayments->isNotEmpty())
+                <div class="p-6 rounded-3xl bg-slate-900 border border-amber-500/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span>⚡ طلبات تحويل InstaPay في انتظار المراجعة</span>
+                            <span class="text-xs bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded-full font-mono">{{ $pendingPayments->count() }} طلب</span>
+                        </h3>
+                    </div>
+
+                    <div class="space-y-3">
+                        @foreach ($pendingPayments as $p)
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="font-bold text-white">{{ $p->user?->name }}</span>
+                                        <span class="text-[11px] text-slate-400">({{ $p->user?->email }})</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300">
+                                            باقة {{ $p->plan?->name }}
+                                        </span>
+                                    </div>
+                                    <p class="text-slate-400 font-mono">
+                                        المبلغ: <strong class="text-emerald-400">{{ $p->amount_egp }} ج.م</strong>
+                                        • اسم المحول: {{ $p->meta['sender_name'] ?? '—' }}
+                                        • المرجع: {{ $p->gateway_ref }}
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button wire:click="approveInstaPay({{ $p->id }})"
+                                        class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl transition">
+                                        ✓ اعتماد وتفعيل الباقة
+                                    </button>
+                                    <button wire:click="rejectInstaPay({{ $p->id }})"
+                                        class="bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                        ✕ رفض
+                                    </button>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Global Settings Card -->
             <div class="mt-8 p-6 rounded-3xl bg-slate-900/60 border border-slate-800">
                 <h3 class="text-sm font-bold text-white mb-4">⚙️ الإعدادات العامة للمنصة</h3>

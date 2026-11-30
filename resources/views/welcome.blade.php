@@ -96,14 +96,11 @@
                 </div>
             </div>
 
-            <!-- Waitlist Form (Mockup ready for Livewire) -->
-            <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 p-3 rounded-2xl shadow-2xl flex flex-col sm:flex-row gap-2">
-                <input type="email" placeholder="أدخل بريدك الإلكتروني للانضمام لقائمة الانتظار..." class="flex-1 bg-transparent px-4 py-3 text-sm text-white placeholder-slate-500 outline-none focus:ring-0 text-right" disabled value="جاري إعداد بيئة الإطلاق الرسمي (المرحلة 0)...">
-                <button class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-6 py-3 rounded-xl transition shadow-lg shadow-indigo-600/30 whitespace-nowrap cursor-default">
-                    قريباً
-                </button>
-            </div>
-            <p class="text-xs text-slate-500 mt-3">دفع محلي بالجنيه المصري (كروت، محافظ إلكترونية، فوري، InstaPay)</p>
+            <!-- Free AI Citation Scanner Component -->
+            <livewire:public.free-citation-scanner />
+
+            <!-- Pricing & Plans Preview -->
+            <div class="mt-8 text-center text-xs text-slate-500">
         </main>
 
         <!-- Footer -->
