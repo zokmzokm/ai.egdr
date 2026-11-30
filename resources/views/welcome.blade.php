@@ -188,40 +188,45 @@
         <!-- Main Content Container -->
         <main class="relative z-10 flex-1">
             <!-- Hero Section -->
-            <section class="glow-mesh pt-12 pb-16 lg:pt-20 lg:pb-24 text-center px-6 max-w-6xl mx-auto">
+            <section class="glow-mesh pt-10 pb-16 lg:pt-16 lg:pb-20 text-center px-4 sm:px-6 max-w-5xl mx-auto">
                 <!-- Brand Promo Badge -->
-                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-gradient-to-r from-indigo-500/20 via-cyan-500/20 to-violet-500/20 border border-indigo-500/40 text-white text-xs sm:text-sm font-bold mb-8 shadow-xl shadow-indigo-500/10 animate-fade-in">
-                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-                    <span class="font-black text-indigo-400 text-sm tracking-wide">👁️ Eyes — آيز</span>
-                    <span class="text-slate-500">|</span>
-                    <span>عينك الذكية على صدارة محركات البحث وإجابات الذكاء الاصطناعي (GEO & SEO)</span>
+                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-slate-900/90 border border-indigo-500/40 text-slate-200 text-xs sm:text-sm font-bold mb-8 shadow-xl shadow-indigo-500/10">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span class="font-black text-cyan-300 text-sm tracking-wide">👁️ Eyes — آيز</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-slate-300">المنصة الأولى المتخصصة في الـ SEO والـ GEO الذكي</span>
                 </div>
 
-                <!-- Main Brand Headline -->
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight sm:leading-tight lg:leading-tight mb-8">
-                    مع منصة <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">Eyes (آيز)</span>.. <br class="hidden sm:inline">
-                    اجعل محركات الـ AI تفتح أعينها على موقعك <br>
-                    ليكون <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-400 to-cyan-300">المصدر الأول المقتبس</span> في ChatGPT وجوجل!
+                <!-- Main Brand Headline (Solid High-Contrast Readable Colors) -->
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-snug sm:leading-tight mb-6">
+                    مع منصة <span class="text-cyan-400 font-black">Eyes (آيز)</span>.. <br class="hidden sm:inline">
+                    اجعل محركات الـ AI وجوجل تفتح أعينها على موقعك <br class="hidden md:inline">
+                    ليكون <span class="text-amber-300 font-black">المصدر الأول المقتبس</span> في إجابات ChatGPT وPerplexity!
                 </h1>
 
                 <!-- Brand Story Subtitle -->
-                <p class="max-w-3xl mx-auto text-base sm:text-lg lg:text-xl text-slate-200 leading-relaxed mb-10 font-normal">
-                    <strong class="text-white font-black text-lg text-indigo-400">Eyes (آيز)</strong> هي عينك التي لا تنام على الويب: ترصد بدقة ما يبحث عنه عملاؤك، تكشف وتستبق أسرار منافسيك في جوجل، تصيغ مقالات متصدرة بكتل إجابات مباشرة لـ ChatGPT وPerplexity، تنشرها بنقرة زر على WordPress مع مخططات Schema، وتصلح فجوات ظهورك تلقائياً في دورة مغلقة 24 ساعة.
+                <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed mb-10 font-normal">
+                    منظومة ذكية متكاملة تغلق دائرة النشر بالكامل: تحلل منافسي جوجل وذكاء الـ AI، تصيغ مقالات تتصدر تلقائياً بكتل إجابات مباشرة، تنشرها بنقرة واحدة على WordPress مع مخططات Schema الكاملة، وتصلح فجوات ظهورك على مدار 24 ساعة.
                 </p>
 
                 <!-- Primary CTAs -->
-                <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
-                    <button type="button" @click="scrollToScanner()" class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-2xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2.5 cursor-pointer">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+                    <button type="button" @click="scrollToScanner()"
+                            class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 via-indigo-600 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 cursor-pointer">
                         <span>⚡</span>
                         <span>افحص موقعك في الذكاء الاصطناعي مجاناً</span>
                     </button>
                     @auth
-                        <a href="{{ route('articles.index') }}" class="bg-slate-900/90 hover:bg-slate-800 text-white font-bold text-sm sm:text-base px-7 py-4 rounded-2xl border border-slate-700/80 transition flex items-center gap-2">
-                            <span>✍️ الدخول لمحرر المقالات</span>
+                        <a href="{{ route('articles.index') }}"
+                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-indigo-300 hover:text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl border border-indigo-500/30 hover:border-indigo-400 transition flex items-center justify-center gap-2">
+                            <span>✍️</span>
+                            <span>الدخول لمحرر المقالات</span>
                         </a>
                     @else
-                        <a href="{{ route('register') }}" class="bg-slate-900/90 hover:bg-slate-800 text-white font-bold text-sm sm:text-base px-7 py-4 rounded-2xl border border-slate-700/80 transition flex items-center gap-2">
-                            <span>🚀 إنشاء حساب جديد (10 نقاط AI مجاناً)</span>
+                        <a href="{{ route('register') }}"
+                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-indigo-300 hover:text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl border border-indigo-500/30 hover:border-indigo-400 transition flex items-center justify-center gap-2">
+                            <span>🚀</span>
+                            <span>إنشاء حساب جديد (10 نقاط هدية)</span>
                         </a>
                     @endauth
                 </div>
