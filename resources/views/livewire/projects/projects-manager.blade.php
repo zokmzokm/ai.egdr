@@ -41,6 +41,23 @@
                     @error('domain') <span class="text-[11px] text-rose-400">{{ $message }}</span> @enderror
                 </div>
 
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-indigo-300 mb-2">🎯 اختر مجال وتخصص الموقع (لتخصيص صياغة الـ AI ومخططات الـ Schema والـ GEO):</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        @foreach ($niches as $key => $n)
+                            <label class="relative flex flex-col p-2.5 rounded-2xl border cursor-pointer transition text-right {{ $niche === $key ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200' }}">
+                                <input type="radio" wire:model.live="niche" value="{{ $key }}" class="sr-only">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="text-base">{{ $n['icon'] }}</span>
+                                    <span class="text-xs font-bold leading-tight">{{ $n['name'] }}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 leading-tight line-clamp-1">{{ $n['desc'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('niche') <span class="text-[11px] text-rose-400 block mt-1">{{ $message }}</span> @enderror
+                </div>
+
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">الدولة المستهدفة افتراضياً</label>
                     <select wire:model="defaultLocationCode"
@@ -107,8 +124,11 @@
                     <button wire:click="selectProject({{ $proj->id }})"
                         class="w-full text-right p-4 rounded-2xl border transition flex items-center justify-between {{ $selectedProject && $selectedProject->id === $proj->id ? 'bg-indigo-600/10 border-indigo-500 text-white shadow-lg shadow-indigo-500/5' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-900' }}">
                         <div>
-                            <div class="text-sm font-bold">{{ $proj->name }}</div>
-                            <div class="text-[11px] text-slate-500 font-mono mt-0.5">{{ $proj->domain }}</div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs">{{ $proj->niche_icon }}</span>
+                                <span class="text-sm font-bold">{{ $proj->name }}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 font-mono mt-0.5">{{ $proj->domain }} • {{ $proj->niche_label }}</div>
                         </div>
                         <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-md font-mono">
                             {{ $proj->keywords_count }} كلمة
@@ -125,6 +145,10 @@
                         <div>
                             <div class="flex items-center gap-2 mb-1">
                                 <h2 class="text-lg font-black text-white">{{ $selectedProject->name }}</h2>
+                                <span class="text-[11px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                    <span>{{ $selectedProject->niche_icon }}</span>
+                                    <span>{{ $selectedProject->niche_label }}</span>
+                                </span>
                                 @if ($selectedProject->wp_url)
                                     <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>

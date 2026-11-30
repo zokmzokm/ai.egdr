@@ -20,6 +20,8 @@ class ProjectsManager extends Component
 
     public $domain = '';
 
+    public $niche = 'general';
+
     public $defaultLocationCode = 2818; // Egypt
 
     public $dialect = 'fusha';
@@ -41,6 +43,7 @@ class ProjectsManager extends Component
     protected $rules = [
         'name' => 'required|string|max:100',
         'domain' => 'required|string|max:150',
+        'niche' => 'required|string|in:medical,ecommerce,realestate,legal,tech,local_services,tourism,education,general',
         'defaultLocationCode' => 'required|integer',
         'dialect' => 'required|in:fusha,egyptian',
     ];
@@ -53,6 +56,7 @@ class ProjectsManager extends Component
             'user_id' => auth()->id(),
             'name' => $this->name,
             'domain' => strtolower(trim($this->domain)),
+            'niche' => $this->niche,
             'default_location_code' => $this->defaultLocationCode,
             'dialect' => $this->dialect,
             'wp_url' => $this->wpUrl ? rtrim($this->wpUrl, '/') : null,
@@ -60,7 +64,7 @@ class ProjectsManager extends Component
             'wp_app_password' => $this->wpAppPassword ? trim($this->wpAppPassword) : null,
         ]);
 
-        $this->reset(['name', 'domain', 'wpUrl', 'wpUsername', 'wpAppPassword', 'showCreateModal']);
+        $this->reset(['name', 'domain', 'niche', 'wpUrl', 'wpUsername', 'wpAppPassword', 'showCreateModal']);
         $this->selectedProjectId = $project->id;
         session()->flash('success', 'تم إنشاء الموقع بنجاح!');
     }
@@ -150,6 +154,7 @@ class ProjectsManager extends Component
         return view('livewire.projects.projects-manager', [
             'projects' => $projects,
             'selectedProject' => $selectedProject,
+            'niches' => Project::NICHES,
         ])->layout('layouts.app', ['title' => 'مشاريعي والكلمات المفتاحية']);
     }
 }

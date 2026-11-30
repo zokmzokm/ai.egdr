@@ -70,6 +70,7 @@ class DatabaseSeeder extends Seeder
             [
                 'user_id' => $client->id,
                 'name' => 'عيادات د. محمد الزقم للتغذية والعلاج الطبيعي',
+                'niche' => 'medical',
                 'default_location_code' => 2818, // Egypt
                 'dialect' => 'egyptian',
                 'wp_url' => 'https://zaqam-clinic.com',

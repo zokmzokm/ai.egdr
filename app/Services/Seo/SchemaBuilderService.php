@@ -11,10 +11,28 @@ class SchemaBuilderService
     public static function buildArticleGraph(array $data): string
     {
         $graph = [];
+        $niche = $data['niche'] ?? 'general';
+
+        $orgType = match ($niche) {
+            'medical' => ['Organization', 'MedicalBusiness'],
+            'ecommerce' => ['Organization', 'OnlineStore'],
+            'legal' => ['Organization', 'LegalService'],
+            'realestate' => ['Organization', 'RealEstateAgent'],
+            'local_services' => ['Organization', 'LocalBusiness'],
+            'tourism' => ['Organization', 'TravelAgency'],
+            'education' => ['Organization', 'EducationalOrganization'],
+            default => 'Organization',
+        };
+
+        $articleType = match ($niche) {
+            'medical' => ['Article', 'MedicalWebPage'],
+            'tech' => ['Article', 'TechArticle'],
+            default => 'Article',
+        };
 
         // 1. Organization / Publisher
         $publisher = [
-            '@type' => 'Organization',
+            '@type' => $orgType,
             '@id' => ($data['site_url'] ?? '').'/#organization',
             'name' => $data['site_name'] ?? 'Eyes Platform',
             'url' => $data['site_url'] ?? '',
@@ -40,7 +58,7 @@ class SchemaBuilderService
 
         // 3. Article Object
         $article = [
-            '@type' => 'Article',
+            '@type' => $articleType,
             '@id' => ($data['url'] ?? '').'/#article',
             'isPartOf' => [
                 '@type' => 'WebPage',
