@@ -49,28 +49,37 @@
 
             <!-- User Credits & Profile -->
             <div class="flex items-center gap-3">
-                <!-- AI Credits Balance & Top-up -->
-                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
-                    <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
-                    <span class="font-black text-white text-sm">{{ auth()->user()->ai_credits_balance }}</span>
-                    <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2 py-0.5 rounded-full text-[10px] transition">
-                        + شحن
-                    </a>
-                </div>
-
-                <!-- User Dropdown / Logout -->
-                <div class="flex items-center gap-3">
-                    <div class="text-right hidden sm:block">
-                        <div class="text-xs font-bold text-white">{{ auth()->user()->name }}</div>
-                        <div class="text-[11px] text-slate-400">{{ auth()->user()->email }}</div>
+                @auth
+                    <!-- AI Credits Balance & Top-up -->
+                    <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                        <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
+                        <span class="font-black text-white text-sm">{{ auth()->user()->ai_credits_balance }}</span>
+                        <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2 py-0.5 rounded-full text-[10px] transition">
+                            + شحن
+                        </a>
                     </div>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" title="تسجيل الخروج" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/60 transition text-xs">
-                            خروج
-                        </button>
-                    </form>
-                </div>
+
+                    <!-- User Dropdown / Logout -->
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block">
+                            <div class="text-xs font-bold text-white">{{ auth()->user()->name }}</div>
+                            <div class="text-[11px] text-slate-400">{{ auth()->user()->email }}</div>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" title="تسجيل الخروج" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/60 transition text-xs">
+                                خروج
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl transition">
+                        تسجيل الدخول
+                    </a>
+                    <a href="{{ route('register') }}" class="text-xs font-black text-white bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl shadow-lg transition">
+                        ابدأ مجاناً 🚀
+                    </a>
+                @endauth
             </div>
         </div>
     </header>
