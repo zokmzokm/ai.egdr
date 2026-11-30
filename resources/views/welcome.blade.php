@@ -25,6 +25,7 @@
     <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white antialiased"
           x-data="{
               activeTab: 'medical',
+              selectedNiche: 'medical',
               activeStepModal: null,
               activeArticleModal: null,
               showWpModal: false,
@@ -541,6 +542,42 @@
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- Niche Selector Section Before Pricing -->
+            <section id="choose-niche" class="py-20 border-t border-slate-900 max-w-6xl mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-sm font-extrabold text-cyan-400 uppercase tracking-widest block mb-2">تخصيص الذكاء الاصطناعي والـ Schema</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">🎯 اختر مجال موقعك قبل الاشتراك</h2>
+                    <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
+                        يضبط نظام Eyes قواعد الصياغة، معايير الخبرة والموثوقية (E-E-A-T)، ومخططات البيانات المهيكلة (Schema JSON-LD) تلقائياً وفقاً لتخصص موقعك.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach (\App\Models\Project::NICHES as $key => $n)
+                        <button type="button" @click="selectedNiche = '{{ $key }}'"
+                                :class="selectedNiche === '{{ $key }}' ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-xl shadow-indigo-500/15' : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'"
+                                class="p-5 rounded-2xl border text-right transition-all cursor-pointer active:scale-[0.98] flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between w-full">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-2xl">{{ $n['icon'] }}</span>
+                                    <span class="text-base font-black">{{ $n['name'] }}</span>
+                                </div>
+                                <span x-show="selectedNiche === '{{ $key }}'" class="text-xs bg-indigo-500 text-white px-2.5 py-0.5 rounded-full font-bold">✓ مختار</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{{ $n['desc'] }}</p>
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="mt-8 text-center">
+                    <a :href="'{{ route('pricing') }}?niche=' + selectedNiche"
+                       class="inline-flex items-center gap-2.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 active:scale-[0.98] transition-all">
+                        <span>🚀</span>
+                        <span>متابعة للاشتراك والباقات بهذا المجال</span>
+                    </a>
                 </div>
             </section>
 

@@ -1,66 +1,99 @@
-<div class="space-y-12 py-6">
+<div class="space-y-12 py-8">
     <!-- Header -->
-    <div class="text-center max-w-2xl mx-auto space-y-3">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold">
+    <div class="text-center max-w-3xl mx-auto space-y-4">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs sm:text-sm font-bold">
             💰 دفع محلي بالجنيه المصري بدون كروت دولارية
         </span>
-        <h1 class="text-3xl sm:text-4xl font-black text-white">اختر الخطة المناسبة لنمو موقعك</h1>
-        <p class="text-xs sm:text-sm text-slate-400">
-            من المقال الفردي وحتى إدارة عشرات المواقع للشركات والوكالات. يمكنك الإلغاء أو الترقية في أي وقت.
+        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">اختر مجالك والخطة المناسبة لنمو موقعك</h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            من المقال الفردي وحتى إدارة عشرات المواقع للشركات والوكالات. حدد مجالك أولاً لنخصص لك قواعد الـ SEO والـ Schema والـ GEO.
         </p>
     </div>
 
-    <!-- Plans Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
-        @foreach ($plans as $plan)
-            @php $isPro = $plan->slug === 'pro'; @endphp
-            <div class="p-8 rounded-3xl border flex flex-col justify-between transition relative {{ $isPro ? 'bg-gradient-to-b from-indigo-950/60 to-slate-900 border-indigo-500 shadow-2xl shadow-indigo-500/10 scale-105 z-10' : 'bg-slate-900/60 border-slate-800' }}">
-                @if ($isPro)
-                    <div class="absolute -top-3.5 right-1/2 translate-x-1/2 bg-indigo-600 text-white font-black text-[11px] px-3.5 py-1 rounded-full shadow-lg">
-                        الأكثر طلباً ⭐
-                    </div>
-                @endif
-
-                <div class="space-y-6">
-                    <div>
-                        <h3 class="text-lg font-bold text-white mb-1">{{ $plan->name }}</h3>
-                        <div class="flex items-baseline gap-1 mt-4">
-                            <span class="text-4xl font-black text-white">{{ $plan->price_egp }}</span>
-                            <span class="text-xs text-slate-400">جنيه مصري / شهر</span>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
-                        <div class="flex items-center gap-2">
-                            <span class="text-indigo-400 font-bold">✓</span>
-                            <span><strong>{{ $plan->articles_limit }}</strong> مقال متصدر شهرياً</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-indigo-400 font-bold">✓</span>
-                            <span><strong>{{ $plan->ai_credits_limit }}</strong> نقطة ذكاء اصطناعي</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-indigo-400 font-bold">✓</span>
-                            <span><strong>{{ $plan->projects_limit }}</strong> موقع/مدونة متصلة</span>
-                        </div>
-
-                        @foreach ($plan->features ?? [] as $feat)
-                            <div class="flex items-center gap-2">
-                                <span class="text-indigo-400 font-bold">✓</span>
-                                <span>{{ $feat }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="pt-8">
-                    <button wire:click="selectPlan({{ $plan->id }})"
-                        class="w-full py-3 px-4 rounded-xl font-bold text-xs transition shadow-lg {{ $isPro ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/30' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700' }}">
-                        اشترك في هذه الباقة الآن
-                    </button>
-                </div>
+    <!-- Step 1: Choose Your Niche Before Subscribing -->
+    <div class="max-w-5xl mx-auto p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-indigo-500/40 shadow-2xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <span class="text-xs sm:text-sm font-extrabold text-indigo-400 block mb-1">الخطوة الأولى (قبل الاشتراك)</span>
+                <h2 class="text-xl sm:text-2xl font-black text-white">🎯 اختر مجال تخصص موقعك</h2>
             </div>
-        @endforeach
+            <span class="text-xs sm:text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-4 py-1.5 rounded-full font-bold w-fit">
+                المجال المختار: {{ $niches[$selectedNiche]['icon'] ?? '🌐' }} {{ $niches[$selectedNiche]['name'] ?? 'عام' }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3.5">
+            @foreach ($niches as $key => $n)
+                <label class="relative flex flex-col p-4 rounded-2xl border cursor-pointer transition-all text-right active:scale-[0.98] {{ $selectedNiche === $key ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-xl shadow-indigo-500/10' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white' }}">
+                    <input type="radio" wire:model.live="selectedNiche" value="{{ $key }}" class="sr-only">
+                    <div class="flex items-center gap-2.5 mb-1.5">
+                        <span class="text-2xl">{{ $n['icon'] }}</span>
+                        <span class="text-sm sm:text-base font-black leading-tight">{{ $n['name'] }}</span>
+                    </div>
+                    <span class="text-xs text-slate-400 leading-relaxed">{{ $n['desc'] }}</span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Step 2: Plans Grid -->
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="text-center">
+            <span class="text-xs sm:text-sm font-extrabold text-cyan-400 block mb-1">الخطوة الثانية</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">اختر باقة الاشتراك المناسبة لمجالك</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+            @foreach ($plans as $plan)
+                @php $isPro = $plan->slug === 'pro'; @endphp
+                <div class="p-8 rounded-3xl border flex flex-col justify-between transition relative {{ $isPro ? 'bg-gradient-to-b from-indigo-950/80 to-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/20 lg:scale-105 z-10' : 'bg-slate-900/70 border-slate-800' }}">
+                    @if ($isPro)
+                        <div class="absolute -top-3.5 right-1/2 translate-x-1/2 bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-black text-xs px-5 py-1 rounded-full shadow-lg">
+                            الأكثر طلباً ⭐
+                        </div>
+                    @endif
+
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-xl font-black text-white mb-1">{{ $plan->name }}</h3>
+                            <div class="flex items-baseline gap-1.5 mt-4">
+                                <span class="text-5xl font-black text-white">{{ $plan->price_egp }}</span>
+                                <span class="text-sm text-slate-400 font-bold">جنيه مصري / شهر</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 border-t border-slate-800 space-y-3.5 text-sm text-slate-200">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-indigo-400 font-bold">✓</span>
+                                <span><strong>{{ $plan->articles_limit }}</strong> مقال متصدر شهرياً</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-indigo-400 font-bold">✓</span>
+                                <span><strong>{{ $plan->ai_credits_limit }}</strong> نقطة ذكاء اصطناعي</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-indigo-400 font-bold">✓</span>
+                                <span><strong>{{ $plan->projects_limit }}</strong> موقع/مدونة متصلة</span>
+                            </div>
+
+                            @foreach ($plan->features ?? [] as $feat)
+                                <div class="flex items-center gap-2.5">
+                                    <span class="text-indigo-400 font-bold">✓</span>
+                                    <span>{{ $feat }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="pt-8">
+                        <button wire:click="selectPlan({{ $plan->id }})"
+                            class="w-full py-4 px-5 rounded-2xl font-black text-sm transition shadow-xl active:scale-[0.98] cursor-pointer {{ $isPro ? 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white shadow-indigo-600/30' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700' }}">
+                            اشترك في هذه الباقة لمجال {{ $niches[$selectedNiche]['name'] ?? '' }}
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
 
     <!-- Checkout Modal -->

@@ -143,12 +143,16 @@
                     <!-- Project Info Header -->
                     <div class="p-6 sm:p-7 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <div class="flex items-center gap-2.5 mb-1.5">
+                            <div class="flex flex-wrap items-center gap-2.5 mb-2">
                                 <h2 class="text-xl sm:text-2xl font-black text-white">{{ $selectedProject->name }}</h2>
-                                <span class="text-xs font-bold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
-                                    <span>{{ $selectedProject->niche_icon }}</span>
-                                    <span>{{ $selectedProject->niche_label }}</span>
-                                </span>
+                                <select wire:change="updateProjectNiche($event.target.value)"
+                                        class="text-xs font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 px-3 py-1 rounded-full focus:outline-none focus:border-indigo-400 cursor-pointer">
+                                    @foreach ($niches as $key => $n)
+                                        <option value="{{ $key }}" class="bg-slate-900 text-white" {{ $selectedProject->niche === $key ? 'selected' : '' }}>
+                                            {{ $n['icon'] }} المجال: {{ $n['name'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
                                 @if ($selectedProject->wp_url)
                                     <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>

@@ -75,6 +75,22 @@ class ProjectsManager extends Component
         $this->serpAnalysis = null;
     }
 
+    public function updateProjectNiche(string $newNiche)
+    {
+        if (! array_key_exists($newNiche, Project::NICHES) || ! $this->selectedProjectId) {
+            return;
+        }
+
+        $project = Project::where('id', $this->selectedProjectId)
+            ->where('user_id', auth()->id())
+            ->first();
+
+        if ($project) {
+            $project->update(['niche' => $newNiche]);
+            session()->flash('success', 'تم تحديث مجال الموقع إلى: ' . Project::NICHES[$newNiche]['name']);
+        }
+    }
+
     public function addKeyword()
     {
         $this->validate([

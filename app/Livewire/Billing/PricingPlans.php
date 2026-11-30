@@ -4,6 +4,7 @@ namespace App\Livewire\Billing;
 
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Models\Project;
 use App\Services\Payment\FawaterakService;
 use App\Services\Payment\InstaPayService;
 use App\Services\Payment\PaymobService;
@@ -12,6 +13,8 @@ use Livewire\Component;
 class PricingPlans extends Component
 {
     public ?int $selectedPlanId = null;
+
+    public string $selectedNiche = 'general';
 
     public string $paymentMethod = 'fawaterak'; // fawaterak, card, wallet, instapay
 
@@ -29,13 +32,26 @@ class PricingPlans extends Component
     public function mount()
     {
         Plan::seedDefaultPlans();
+
+        $nicheParam = request()->query('niche');
+        if ($nicheParam && array_key_exists($nicheParam, Project::NICHES)) {
+            $this->selectedNiche = $nicheParam;
+        } elseif (auth()->check()) {
+            $firstProject = auth()->user()->projects()->first();
+            if ($firstProject && $firstProject->niche) {
+                $this->selectedNiche = $firstProject->niche;
+            }
+        }
     }
 
     public function selectPlan(int $planId)
     {
         $this->selectedPlanId = $planId;
         if (! auth()->check()) {
-            return redirect()->route('register', ['plan' => $planId]);
+            return redirect()->route('register', [
+                'plan' => $planId,
+                'niche' => $this->selectedNiche,
+            ]);
         }
         $this->showCheckoutModal = true;
         $this->isSubmitted = false;
@@ -50,6 +66,13 @@ class PricingPlans extends Component
 
         $plan = Plan::findOrFail($this->selectedPlanId);
         $user = auth()->user();
+
+        if ($user && array_key_exists($this->selectedNiche, Project::NICHES)) {
+            $firstProject = $user->projects()->first();
+            if ($firstProject) {
+                $firstProject->update(['niche' => $this->selectedNiche]);
+            }
+        }
 
         if ($this->paymentMethod === 'fawaterak') {
             $fawaterak = new FawaterakService;
@@ -129,6 +152,7 @@ class PricingPlans extends Component
         return view('livewire.billing.pricing-plans', [
             'plans' => $plans,
             'selectedPlan' => $selectedPlan,
+            'niches' => Project::NICHES,
         ])->layout('layouts.app', ['title' => 'باقات الاشتراك والأسعار']);
     }
 }
