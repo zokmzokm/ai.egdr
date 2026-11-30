@@ -90,7 +90,13 @@
                                 <span>موقعك غائب تماماً عن إجابات الذكاء الاصطناعي لهذا السؤال!</span>
                             @endif
                         </span>
-                        <span class="text-xs sm:text-sm text-slate-300 font-mono bg-slate-950 px-3.5 py-1.5 rounded-full border border-slate-800">{{ $scanResult['domain'] }}</span>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('public.analytics', ['domain' => $scanResult['domain']]) }}"
+                               class="text-xs sm:text-sm text-cyan-300 hover:text-white bg-cyan-500/15 hover:bg-cyan-500/30 px-3.5 py-1.5 rounded-full border border-cyan-500/30 font-bold transition">
+                                📊 لوحة التحليلات الكاملة ↗
+                            </a>
+                            <span class="text-xs sm:text-sm text-slate-300 font-mono bg-slate-950 px-3.5 py-1.5 rounded-full border border-slate-800">{{ $scanResult['domain'] }}</span>
+                        </div>
                     </div>
 
                     <div class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800/80 text-sm sm:text-base text-slate-200 leading-relaxed space-y-2 mt-4">

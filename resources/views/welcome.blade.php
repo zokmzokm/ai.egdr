@@ -142,12 +142,15 @@
                     <!-- Nav Links -->
                     <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-300">
                         <a href="#how-it-works" class="hover:text-white transition">الدايرة المقفولة</a>
-                        <a href="#editor-demo" class="hover:text-white transition">المحرر وسكور الصدارة</a>
+                        <a href="{{ route('public.analytics') }}" class="hover:text-white transition text-cyan-300 flex items-center gap-1.5">
+                            <span>📊</span>
+                            <span>تحليلات موقعك</span>
+                        </a>
                         <button type="button" @click="scrollToScanner()" class="hover:text-white transition text-indigo-400 flex items-center gap-1.5 cursor-pointer">
                             <span>⚡</span>
                             <span>الفاحص المجاني</span>
                         </button>
-                        <a href="#articles-showcase" class="hover:text-white transition">معرض المقالات المتصدرة</a>
+                        <a href="#articles-showcase" class="hover:text-white transition">معرض المقالات</a>
                         <a href="{{ route('pricing') }}" class="hover:text-white transition">الأسعار والباقات</a>
                     </nav>
                 </div>

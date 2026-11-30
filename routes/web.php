@@ -8,6 +8,7 @@ use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
 use App\Livewire\Projects\ProjectsManager;
+use App\Livewire\Public\PublicAnalyticsDashboard;
 use App\Models\Project;
 use App\Services\Seo\LlmsTxtGeneratorService;
 use Illuminate\Support\Facades\Cache;
@@ -26,6 +27,9 @@ Route::get('/', function () {
 
 // Public Pricing page for visitors and subscribers
 Route::get('/pricing', PricingPlans::class)->name('pricing');
+
+// Public Pre-Subscription Analytics & Transactions Dashboard
+Route::get('/analytics', PublicAnalyticsDashboard::class)->name('public.analytics');
 
 // Health check endpoint for host verification & uptime monitoring
 Route::get('/health', function () {
