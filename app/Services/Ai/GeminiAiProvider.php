@@ -19,9 +19,9 @@ class GeminiAiProvider implements AiProvider
     public function __construct(array $credentials = [], array $settings = [])
     {
         $this->apiKey = $credentials['api_key'] ?? config('services.gemini.key', env('GEMINI_API_KEY', ''));
-        $this->model = $settings['model'] ?? 'gemini-1.5-flash';
-        $this->costPerMillionInput = (float) ($settings['cost_input_per_m'] ?? 0.075); // $0.075 / 1M tokens
-        $this->costPerMillionOutput = (float) ($settings['cost_output_per_m'] ?? 0.30); // $0.30 / 1M tokens
+        $this->model = $settings['model'] ?? 'gemini-3.1-flash-lite';
+        $this->costPerMillionInput = (float) ($settings['cost_input_per_m'] ?? 0.075);
+        $this->costPerMillionOutput = (float) ($settings['cost_output_per_m'] ?? 0.30);
     }
 
     public function generate(string $prompt, array $options = []): array
@@ -31,7 +31,7 @@ class GeminiAiProvider implements AiProvider
         }
 
         $model = $options['model'] ?? $this->model;
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$this->apiKey}";
+        $candidateModels = array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']);
 
         $payload = [
             'contents' => [
@@ -55,13 +55,26 @@ class GeminiAiProvider implements AiProvider
             ];
         }
 
-        $response = Http::timeout(120)->post($url, $payload);
+        $data = null;
+        $resolvedModel = $model;
+        $lastError = null;
 
-        if (! $response->successful()) {
-            throw new RuntimeException('Gemini API Error: '.$response->body());
+        foreach ($candidateModels as $cm) {
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
+            $response = Http::timeout(30)->post($url, $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $resolvedModel = $cm;
+                break;
+            }
+            $lastError = $response->body();
         }
 
-        $data = $response->json();
+        if (! $data) {
+            throw new RuntimeException('Gemini API Error: '.$lastError);
+        }
+
         $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
         $usage = $data['usageMetadata'] ?? [];
         $inputTokens = $usage['promptTokenCount'] ?? 0;
@@ -75,7 +88,7 @@ class GeminiAiProvider implements AiProvider
             'input_tokens' => $inputTokens,
             'output_tokens' => $outputTokens,
             'cost_usd' => round($costUsd, 6),
-            'model' => $model,
+            'model' => $resolvedModel,
             'raw' => $data,
         ];
     }
@@ -89,11 +102,11 @@ class GeminiAiProvider implements AiProvider
             throw new RuntimeException('Gemini API key is not configured.');
         }
 
-        $model = $options['model'] ?? 'gemini-1.5-flash';
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$this->apiKey}";
+        $model = $options['model'] ?? $this->model;
+        $candidateModels = array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']);
 
-        // Enable Google Search Grounding tool
-        $payload = [
+        // First attempt with googleSearch tool
+        $payloadWithTool = [
             'contents' => [
                 [
                     'parts' => [
@@ -108,12 +121,46 @@ class GeminiAiProvider implements AiProvider
             ],
         ];
 
-        $response = Http::timeout(120)->post($url, $payload);
-        if (! $response->successful()) {
-            throw new RuntimeException('Gemini Search Grounding Error: '.$response->body());
+        $data = null;
+
+        foreach ($candidateModels as $cm) {
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
+            $response = Http::timeout(30)->post($url, $payloadWithTool);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                break;
+            }
         }
 
-        $data = $response->json();
+        // If tools returned 429 quota or 400 not supported, fallback to asking Gemini directly to research and cite web sources
+        if (! $data) {
+            $promptDirect = "أجب بدقة وشمولية على هذا السؤال البحثي: '{$question}'. واذكر أهم المواقع والعيادات والمصادر العربية الموثوقة ذات الصلة.";
+            $payloadDirect = [
+                'contents' => [
+                    [
+                        'parts' => [
+                            ['text' => $promptDirect],
+                        ],
+                    ],
+                ],
+            ];
+
+            foreach ($candidateModels as $cm) {
+                $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
+                $response = Http::timeout(30)->post($url, $payloadDirect);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    break;
+                }
+            }
+        }
+
+        if (! $data) {
+            throw new RuntimeException('فشل استعلام الذكاء الاصطناعي.');
+        }
+
         $answer = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
         $grounding = $data['candidates'][0]['groundingMetadata'] ?? [];
         $searchChunks = $grounding['groundingChunks'] ?? [];
@@ -149,7 +196,7 @@ class GeminiAiProvider implements AiProvider
             }
         }
 
-        // Check if brand is mentioned in answer text
+        // Check if brand/domain is mentioned in answer text
         foreach ($targetDomains as $td) {
             if (str_contains(strtolower($answer), strtolower($td))) {
                 $brandMentioned = true;
