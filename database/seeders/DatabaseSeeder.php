@@ -49,6 +49,21 @@ class DatabaseSeeder extends Seeder
 
         $this->command?->info("✓ تم تجهيز حساب الأدمن الرئيسي بنجاح: {$admin->email} (كلمة المرور الافتراضية: {$adminPassword})");
 
+        // 2.1 Seed Default Demo Client User (for testing client experience)
+        $client = User::firstOrCreate(
+            ['email' => 'client@ai.egdr.net'],
+            [
+                'name' => 'عميل تجريبي (تجربة المستخدم)',
+                'password' => Hash::make('client123456'),
+                'phone' => '01012345678',
+                'is_admin' => false,
+                'ai_credits_balance' => 10,
+                'locale' => 'ar',
+                'email_verified_at' => now(),
+            ]
+        );
+        $this->command?->info("✓ تم تجهيز حساب العميل التجريبي: {$client->email} (كلمة المرور: client123456)");
+
         // 3. Seed Default System Settings
         Setting::set('exchange_rate_usd_egp', (float) env('EXCHANGE_RATE_USD_EGP', 50.00));
         Setting::set('initial_free_credits', (int) env('INITIAL_FREE_CREDITS', 10));
