@@ -29,15 +29,18 @@
                     <span class="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">آيز</span>
                 </a>
 
-                <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-300">
-                    <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white' : '' }}">
-                        المشاريع
+                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                    <a href="{{ route('dashboard') }}" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('dashboard') ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30' : '' }}">
+                        🌐 المشاريع والمواقع
                     </a>
-                    <a href="{{ route('pricing') }}" class="px-3 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('pricing') ? 'bg-slate-800 text-white' : '' }}">
-                        الباقات والأسعار
+                    <a href="{{ route('articles.index') }}" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('articles.*') ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30' : '' }}">
+                        ✍️ المقالات والمحرر الذكي
+                    </a>
+                    <a href="{{ route('pricing') }}" class="px-3.5 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('pricing') ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30' : '' }}">
+                        💳 الباقات والأسعار
                     </a>
                     @if (auth()->user()?->is_admin)
-                        <a href="{{ route('admin.gateways') }}" class="px-3 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300' : '' }}">
+                        <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
                             ⚙️ إدارة البوابات (Admin)
                         </a>
                     @endif
@@ -45,12 +48,14 @@
             </div>
 
             <!-- User Credits & Profile -->
-            <div class="flex items-center gap-4">
-                <!-- AI Credits Balance -->
+            <div class="flex items-center gap-3">
+                <!-- AI Credits Balance & Top-up -->
                 <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
                     <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
                     <span class="font-black text-white text-sm">{{ auth()->user()->ai_credits_balance }}</span>
-                    <span class="text-slate-500">نقطة</span>
+                    <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2 py-0.5 rounded-full text-[10px] transition">
+                        + شحن
+                    </a>
                 </div>
 
                 <!-- User Dropdown / Logout -->

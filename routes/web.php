@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Billing\PaymentWebhookController;
 use App\Livewire\Admin\GatewaysManager;
 use App\Livewire\Articles\ArticleEditor;
+use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
 use App\Livewire\Projects\ProjectsManager;
@@ -90,6 +91,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', ProjectsManager::class)->name('dashboard');
     Route::get('/projects/create', ProjectsManager::class)->name('projects.create');
+
+    // Articles Central Route
+    Route::get('/articles', ArticlesManager::class)->name('articles.index');
 
     // Article Editor Routes
     Route::get('/projects/{project}/articles/create', ArticleEditor::class)->name('articles.create');

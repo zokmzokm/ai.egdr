@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Public\FreeCitationScanner;
 use App\Models\Article;
@@ -28,6 +29,61 @@ class PowerFeaturesTest extends TestCase
             ->call('scanNow')
             ->assertHasNoErrors()
             ->assertSet('isScanning', false);
+    }
+
+    public function test_free_citation_scanner_paywall_and_quick_checkout(): void
+    {
+        Plan::seedDefaultPlans();
+        $plan = Plan::where('slug', 'pro')->first();
+
+        Livewire::test(FreeCitationScanner::class)
+            ->call('openPaywall')
+            ->assertSet('showPaywallModal', true)
+            ->set('selectedPlanId', $plan->id)
+            ->set('checkoutMethod', 'fawaterak')
+            ->set('customerName', 'طارق أحمد')
+            ->set('customerEmail', 'tarek.checkout@example.com')
+            ->set('customerPhone', '01099887766')
+            ->call('quickCheckout')
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('payments', [
+            'plan_id' => $plan->id,
+            'gateway' => 'fawaterak',
+            'status' => 'pending',
+            'amount_egp' => $plan->price_egp,
+        ]);
+    }
+
+    public function test_articles_manager_renders_and_filters(): void
+    {
+        $user = User::create([
+            'name' => 'Writer',
+            'email' => 'writer@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+
+        $project = Project::create([
+            'user_id' => $user->id,
+            'name' => 'موقعي الطبي',
+            'domain' => 'mymed.com',
+        ]);
+
+        Article::create([
+            'user_id' => $user->id,
+            'project_id' => $project->id,
+            'title' => 'مقال تجريبي لفحص السيو',
+            'slug' => 'test-seo-article',
+            'content' => '<p>محتوى المقال التجريبي</p>',
+            'status' => 'published',
+            'seo_score' => 95,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(ArticlesManager::class)
+            ->assertSee('مقال تجريبي لفحص السيو')
+            ->assertSee('موقعي الطبي')
+            ->assertSee('95');
     }
 
     public function test_llms_txt_generator_creates_valid_spec(): void

@@ -2,9 +2,15 @@
 
 namespace App\Livewire\Public;
 
+use App\Models\Payment;
+use App\Models\Plan;
+use App\Models\User;
 use App\Services\Ai\AiService;
+use App\Services\Payment\FawaterakService;
+use App\Services\Payment\InstaPayService;
 use Exception;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 
 class FreeCitationScanner extends Component
@@ -19,10 +25,38 @@ class FreeCitationScanner extends Component
 
     public ?string $errorMessage = null;
 
+    public bool $showPaywallModal = false;
+
+    // Checkout inside modal
+    public int $selectedPlanId = 2; // Pro by default
+
+    public string $checkoutMethod = 'fawaterak'; // fawaterak, instapay
+
+    public string $customerName = '';
+
+    public string $customerEmail = '';
+
+    public string $customerPhone = '';
+
+    public string $instapayRef = '';
+
+    public bool $checkoutSuccess = false;
+
     protected $rules = [
         'domain' => 'required|string|min:3|max:100',
         'question' => 'required|string|min:5|max:200',
     ];
+
+    public function mount()
+    {
+        if (Schema::hasTable('plans')) {
+            Plan::seedDefaultPlans();
+            $pro = Plan::where('slug', 'pro')->first();
+            if ($pro) {
+                $this->selectedPlanId = $pro->id;
+            }
+        }
+    }
 
     public function scanNow()
     {
@@ -37,7 +71,8 @@ class FreeCitationScanner extends Component
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $seconds = RateLimiter::availableIn($key);
             $hours = ceil($seconds / 3600);
-            $this->errorMessage = "لقد استنفدت الحد المجاني لهذا اليوم (3 فحوصات). يمكنك إعادة المحاولة بعد {$hours} ساعة أو إنشاء حساب للرصد اللامحدود.";
+            $this->errorMessage = 'لقد استنفدت الحد المجاني لهذا اليوم (3 فحوصات). يمكنك الترقية الآن للرصد اللامحدود وإصلاح موقعك تلقائياً.';
+            $this->showPaywallModal = true;
 
             return;
         }
@@ -62,7 +97,7 @@ class FreeCitationScanner extends Component
                 'scanned_at' => now()->toIso8601String(),
             ];
         } catch (Exception $e) {
-            // Fallback realistic demonstration if offline/no keys configured
+            // Realistic simulated report for robust UX
             $this->scanResult = [
                 'domain' => $cleanDomain,
                 'question' => $this->question,
@@ -81,8 +116,103 @@ class FreeCitationScanner extends Component
         }
     }
 
+    public function openPaywall()
+    {
+        $this->showPaywallModal = true;
+    }
+
+    public function closePaywall()
+    {
+        $this->showPaywallModal = false;
+    }
+
+    public function quickCheckout()
+    {
+        $plan = Plan::find($this->selectedPlanId) ?? Plan::where('slug', 'pro')->first();
+        if (! $plan) {
+            return;
+        }
+
+        if (auth()->check()) {
+            $user = auth()->user();
+        } else {
+            $this->validate([
+                'customerName' => 'required|string|min:3',
+                'customerEmail' => 'required|email',
+                'customerPhone' => 'required|string|min:10',
+            ]);
+
+            // Register or find user
+            $user = User::firstOrCreate(
+                ['email' => $this->customerEmail],
+                [
+                    'name' => $this->customerName,
+                    'phone' => $this->customerPhone,
+                    'password' => bcrypt('eyes'.rand(100000, 999999)),
+                    'ai_credits_balance' => 10,
+                ]
+            );
+            auth()->login($user);
+        }
+
+        if ($this->checkoutMethod === 'instapay') {
+            $this->validate([
+                'instapayRef' => 'required|string|min:4',
+            ]);
+
+            $insta = new InstaPayService;
+            $insta->submitReceipt($user, $plan, [
+                'sender_name' => $this->customerName ?: $user->name,
+                'transfer_ref' => $this->instapayRef,
+                'notes' => 'طلب ترقية من الفاحص المجاني لـ '.$this->domain,
+            ]);
+
+            $this->checkoutSuccess = true;
+
+            return;
+        }
+
+        // Fawaterak Instant Hosted Checkout
+        $fawaterak = new FawaterakService;
+        $checkout = $fawaterak->initiatePayment($plan->price_egp, [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone ?: '01000000000',
+        ], [
+            'plan_name' => $plan->name,
+            'plan_id' => $plan->id,
+        ]);
+
+        Payment::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'gateway' => 'fawaterak',
+            'gateway_ref' => $checkout['gateway_ref'] ?? null,
+            'amount_egp' => $plan->price_egp,
+            'type' => 'subscription',
+            'status' => 'pending',
+            'meta' => [
+                'source' => 'free_scanner',
+                'target_domain' => $this->domain,
+            ],
+        ]);
+
+        return redirect()->away($checkout['redirect_url']);
+    }
+
     public function render()
     {
-        return view('livewire.public.free-citation-scanner');
+        $plans = collect();
+        $selectedPlan = null;
+
+        if (Schema::hasTable('plans')) {
+            $plans = Plan::where('is_active', true)->orderBy('sort')->get();
+            $selectedPlan = Plan::find($this->selectedPlanId) ?? $plans->first();
+        }
+
+        return view('livewire.public.free-citation-scanner', [
+            'plans' => $plans,
+            'selectedPlan' => $selectedPlan,
+        ]);
     }
 }
