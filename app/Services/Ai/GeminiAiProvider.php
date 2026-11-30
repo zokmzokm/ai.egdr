@@ -209,7 +209,30 @@ class GeminiAiProvider implements AiProvider
             }
         }
 
-        // Check if brand/domain is mentioned in answer text
+        // If grounding chunks didn't yield competitors, extract web links or named domains from answer text
+        if (empty($competitors) && ! empty($answer)) {
+            preg_match_all('#https?://[a-zA-Z0-9.-]+(?:/[^\s)\]<>"\'`]+)?#i', $answer, $urlMatches);
+            if (! empty($urlMatches[0])) {
+                foreach (array_unique($urlMatches[0]) as $foundUrl) {
+                    $isTarget = false;
+                    foreach ($targetDomains as $td) {
+                        if (str_contains(strtolower($foundUrl), strtolower($td))) {
+                            $isTarget = true;
+                            $urlCited = true;
+                            $citationUrl = $foundUrl;
+                            break;
+                        }
+                    }
+                    if (! $isTarget) {
+                        $parsedHost = parse_url($foundUrl, PHP_URL_HOST) ?: $foundUrl;
+                        $competitors[] = [
+                            'title' => $parsedHost,
+                            'url' => $foundUrl,
+                        ];
+                    }
+                }
+            }
+        }
         foreach ($targetDomains as $td) {
             if (str_contains(strtolower($answer), strtolower($td))) {
                 $brandMentioned = true;

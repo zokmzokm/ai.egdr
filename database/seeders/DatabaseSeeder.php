@@ -58,15 +58,15 @@ class DatabaseSeeder extends Seeder
 
         // 4. Seed Gateway Templates / Placeholders (Active & Ready to insert keys from dashboard)
         // AI Gateway: Gemini
-        Gateway::firstOrCreate(
+        Gateway::updateOrCreate(
             ['type' => 'ai', 'driver' => 'gemini'],
             [
-                'name' => 'Google Gemini 2.0 / Flash',
+                'name' => 'Google Gemini 2.0 / Flash / 3.x',
                 'credentials' => [
-                    'api_key' => env('GEMINI_API_KEY', ''),
+                    'api_key' => env('GEMINI_API_KEY', config('services.gemini.key', '')),
                 ],
                 'settings' => [
-                    'model' => 'gemini-1.5-flash',
+                    'model' => env('GEMINI_MODEL', config('services.gemini.model', 'gemini-3.1-flash-lite')),
                 ],
                 'is_active' => true,
                 'is_default' => true,
