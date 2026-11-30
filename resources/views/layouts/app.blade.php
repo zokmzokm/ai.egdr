@@ -21,18 +21,18 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
     <!-- Super Admin Impersonation Alert Banner -->
     @if (session('impersonating_admin_id') && auth()->check())
-        <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-2.5 text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
-            <div class="flex items-center gap-2">
-                <span class="text-base animate-bounce">👤</span>
+        <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-3 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg animate-bounce">👤</span>
                 <span>أنت الآن في وضع <strong>تجربة العميل (Client Demo Mode)</strong> بحساب: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ auth()->user()?->email }}</code> — الرصيد: {{ auth()->user()?->ai_credits_balance }} نقطة.</span>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}" class="text-xs bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg transition">
+                <a href="{{ route('home') }}" class="text-xs sm:text-sm bg-white/20 hover:bg-white/30 text-white px-3.5 py-1.5 rounded-xl transition">
                     🌐 تفقد الموقع الرئيسي كعميل
                 </a>
                 <form action="{{ route('admin.switch-back') }}" method="POST">
                     @csrf
-                    <button type="submit" class="bg-white text-slate-950 px-3.5 py-1 rounded-lg text-xs font-black hover:bg-amber-100 transition shadow">
+                    <button type="submit" class="bg-white text-slate-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black hover:bg-amber-100 transition shadow cursor-pointer">
                         🛡️ إنهاء والعودة لحساب السوبر أدمن
                     </button>
                 </form>
@@ -41,16 +41,16 @@
     @endif
 
     <!-- Navbar -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-8">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                    <span class="text-2xl">👁️</span>
-                    <span class="text-xl font-black tracking-tight text-white">Eyes</span>
-                    <span class="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">آيز</span>
+                    <span class="text-3xl">👁️</span>
+                    <span class="text-2xl font-black tracking-tight text-white">Eyes</span>
+                    <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 rounded-full">آيز</span>
                 </a>
 
-                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-300">
+                <nav class="hidden md:flex items-center gap-2 text-sm font-bold text-slate-300">
                     <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5">
                         <span>🏠</span>
                         <span>الموقع الرئيسي</span>
@@ -76,10 +76,10 @@
             <div class="flex items-center gap-3">
                 @auth
                     <!-- AI Credits Balance & Top-up -->
-                    <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                    <div class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 px-4 py-2 rounded-full text-xs sm:text-sm">
                         <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
-                        <span class="font-black text-white text-sm">{{ auth()->user()->ai_credits_balance }}</span>
-                        <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2 py-0.5 rounded-full text-[10px] transition">
+                        <span class="font-black text-white text-base">{{ auth()->user()->ai_credits_balance }}</span>
+                        <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-0.5 rounded-full text-xs transition">
                             + شحن
                         </a>
                     </div>
@@ -88,7 +88,7 @@
                         <form action="{{ route('admin.switch-to-client') }}" method="POST" class="hidden sm:inline">
                             @csrf
                             <button type="submit" title="الانتقال الفوري لتجربة المنصة كعميل عادي"
-                                    class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow">
+                                    class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer shadow">
                                 <span>👤</span>
                                 <span>تجربة كعميل</span>
                             </button>
@@ -98,6 +98,21 @@
                     <!-- User Dropdown / Logout -->
                     <div class="flex items-center gap-3">
                         <div class="text-right hidden sm:block">
+                            <div class="text-sm font-bold text-white flex items-center gap-1.5 justify-end">
+                                <span>{{ auth()->user()->name }}</span>
+                                @if (auth()->user()?->is_admin)
+                                    <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-black">Admin</span>
+                                @endif
+                            </div>
+                            <div class="text-xs text-slate-400">{{ auth()->user()->email }}</div>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" title="تسجيل الخروج" class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition text-sm cursor-pointer active:scale-95">
+                                خروج
+                            </button>
+                        </form>
+                    </div>
                             <div class="text-xs font-bold text-white flex items-center gap-1.5 justify-end">
                                 <span>{{ auth()->user()->name }}</span>
                                 @if (auth()->user()?->is_admin)

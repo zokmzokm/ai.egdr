@@ -139,10 +139,10 @@
                     </a>
 
                     <!-- Nav Links -->
-                    <nav class="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-300">
+                    <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-300">
                         <a href="#how-it-works" class="hover:text-white transition">الدايرة المقفولة</a>
                         <a href="#editor-demo" class="hover:text-white transition">المحرر وسكور الصدارة</a>
-                        <button type="button" @click="scrollToScanner()" class="hover:text-white transition text-indigo-400 flex items-center gap-1 cursor-pointer">
+                        <button type="button" @click="scrollToScanner()" class="hover:text-white transition text-indigo-400 flex items-center gap-1.5 cursor-pointer">
                             <span>⚡</span>
                             <span>الفاحص المجاني</span>
                         </button>
@@ -188,44 +188,44 @@
         <!-- Main Content Container -->
         <main class="relative z-10 flex-1">
             <!-- Hero Section -->
-            <section class="glow-mesh pt-10 pb-16 lg:pt-16 lg:pb-20 text-center px-4 sm:px-6 max-w-5xl mx-auto">
+            <section class="glow-mesh pt-12 pb-16 lg:pt-20 lg:pb-24 text-center px-4 sm:px-6 max-w-5xl mx-auto">
                 <!-- Brand Promo Badge -->
-                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-slate-900/90 border border-indigo-500/40 text-slate-200 text-xs sm:text-sm font-bold mb-8 shadow-xl shadow-indigo-500/10">
+                <div class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-slate-900/90 border border-indigo-500/40 text-slate-200 text-sm font-bold mb-8 shadow-xl shadow-indigo-500/10">
                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                    <span class="font-black text-cyan-300 text-sm tracking-wide">👁️ Eyes — آيز</span>
+                    <span class="font-black text-cyan-300 text-base tracking-wide">👁️ Eyes — آيز</span>
                     <span class="text-slate-600">|</span>
-                    <span class="text-slate-300">المنصة الأولى المتخصصة في الـ SEO والـ GEO الذكي</span>
+                    <span class="text-slate-200">المنصة الأولى المتخصصة في الـ SEO والـ GEO الذكي</span>
                 </div>
 
-                <!-- Main Brand Headline (Solid High-Contrast Readable Colors) -->
-                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-snug sm:leading-tight mb-6">
-                    مع منصة <span class="text-cyan-400 font-black">Eyes (آيز)</span>.. <br class="hidden sm:inline">
-                    اجعل محركات الـ AI وجوجل تفتح أعينها على موقعك <br class="hidden md:inline">
-                    ليكون <span class="text-amber-300 font-black">المصدر الأول المقتبس</span> في إجابات ChatGPT وPerplexity!
+                <!-- Main Brand Headline (Solid High-Contrast Readable Colors & Balanced Flow) -->
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.35] sm:leading-[1.3] mb-6 max-w-4xl mx-auto">
+                    مع منصة <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-indigo-300 to-amber-300 font-black">Eyes (آيز)</span>..<br class="hidden lg:inline">
+                    اجعل محركات الـ AI وجوجل تقتبس موقعك <br class="hidden sm:inline">
+                    <span class="text-amber-300">كمصدر أول ومباشر</span> في ChatGPT وPerplexity!
                 </h1>
 
                 <!-- Brand Story Subtitle -->
-                <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed mb-10 font-normal">
+                <p class="max-w-3xl mx-auto text-base sm:text-lg text-slate-200 leading-relaxed sm:leading-loose mb-10 font-normal">
                     منظومة ذكية متكاملة تغلق دائرة النشر بالكامل: تحلل منافسي جوجل وذكاء الـ AI، تصيغ مقالات تتصدر تلقائياً بكتل إجابات مباشرة، تنشرها بنقرة واحدة على WordPress مع مخططات Schema الكاملة، وتصلح فجوات ظهورك على مدار 24 ساعة.
                 </p>
 
                 <!-- Primary CTAs -->
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
                     <button type="button" @click="scrollToScanner()"
-                            class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 via-indigo-600 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 cursor-pointer">
-                        <span>⚡</span>
+                            class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 via-indigo-600 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white font-black text-base px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 active:scale-[0.98] transition-all flex items-center justify-center gap-3 cursor-pointer">
+                        <span class="text-lg">⚡</span>
                         <span>افحص موقعك في الذكاء الاصطناعي مجاناً</span>
                     </button>
                     @auth
                         <a href="{{ route('articles.index') }}"
-                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-indigo-300 hover:text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl border border-indigo-500/30 hover:border-indigo-400 transition flex items-center justify-center gap-2">
-                            <span>✍️</span>
+                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-slate-100 hover:text-white font-bold text-base px-8 py-4 rounded-2xl border border-slate-700/80 hover:border-indigo-400 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg">
+                            <span class="text-lg">✍️</span>
                             <span>الدخول لمحرر المقالات</span>
                         </a>
                     @else
                         <a href="{{ route('register') }}"
-                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-indigo-300 hover:text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl border border-indigo-500/30 hover:border-indigo-400 transition flex items-center justify-center gap-2">
-                            <span>🚀</span>
+                           class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-slate-100 hover:text-white font-bold text-base px-8 py-4 rounded-2xl border border-slate-700/80 hover:border-indigo-400 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg">
+                            <span class="text-lg">🚀</span>
                             <span>إنشاء حساب جديد (10 نقاط هدية)</span>
                         </a>
                     @endauth
@@ -234,29 +234,29 @@
                 <!-- Live Interactive Demo Mockup (The Smart Editor & Gauge) -->
                 <div id="editor-demo" class="max-w-4xl mx-auto rounded-3xl bg-slate-900/95 border-2 border-indigo-500/40 shadow-2xl shadow-indigo-500/10 overflow-hidden text-right transition">
                     <!-- Window Topbar with Interactive Model/Topic Switcher -->
-                    <div class="bg-slate-950 px-6 py-3.5 border-b border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="bg-slate-950 px-6 py-4 border-b border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
-                            <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
-                            <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
-                            <span class="text-xs text-slate-400 font-mono mr-2 hidden sm:inline">Eyes Editor — Live Sandbox Demo</span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-500/80 inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-amber-500/80 inline-block"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500/80 inline-block"></span>
+                            <span class="text-xs sm:text-sm text-slate-400 font-mono mr-2 hidden sm:inline">Eyes Editor — Live Sandbox Demo</span>
                         </div>
 
                         <!-- Interactive Switcher Tabs -->
-                        <div class="flex items-center gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800 text-xs">
+                        <div class="flex items-center gap-2 p-1.5 bg-slate-900 rounded-2xl border border-slate-800 text-xs sm:text-sm font-bold">
                             <button type="button" @click="activeTab = 'medical'"
-                                    :class="activeTab === 'medical' ? 'bg-indigo-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'"
-                                    class="px-3 py-1 rounded-lg transition cursor-pointer">
+                                    :class="activeTab === 'medical' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'"
+                                    class="px-4 py-2 rounded-xl transition cursor-pointer active:scale-95">
                                 🩺 طبي وتغذية
                             </button>
                             <button type="button" @click="activeTab = 'payment'"
-                                    :class="activeTab === 'payment' ? 'bg-indigo-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'"
-                                    class="px-3 py-1 rounded-lg transition cursor-pointer">
+                                    :class="activeTab === 'payment' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'"
+                                    class="px-4 py-2 rounded-xl transition cursor-pointer active:scale-95">
                                 💳 تجارة وبوابات دفع
                             </button>
                             <button type="button" @click="activeTab = 'geo'"
-                                    :class="activeTab === 'geo' ? 'bg-indigo-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'"
-                                    class="px-3 py-1 rounded-lg transition cursor-pointer">
+                                    :class="activeTab === 'geo' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'"
+                                    class="px-4 py-2 rounded-xl transition cursor-pointer active:scale-95">
                                 🤖 تقنية و GEO
                             </button>
                         </div>
@@ -266,48 +266,48 @@
                     <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <!-- Left 2 Cols: Editor Content -->
                         <div class="lg:col-span-2 space-y-4">
-                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                            <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] text-indigo-400 font-bold block">العنوان المستهدف:</span>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 font-bold" x-text="samples[activeTab].badge"></span>
+                                    <span class="text-xs sm:text-sm text-indigo-400 font-bold block">العنوان المستهدف:</span>
+                                    <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-300 font-bold" x-text="samples[activeTab].badge"></span>
                                 </div>
-                                <h3 class="text-base sm:text-lg font-black text-white leading-snug" x-text="samples[activeTab].title"></h3>
+                                <h3 class="text-lg sm:text-xl font-black text-white leading-relaxed" x-text="samples[activeTab].title"></h3>
                             </div>
 
-                            <div class="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/40 space-y-2">
+                            <div class="p-5 rounded-2xl bg-indigo-950/40 border border-indigo-500/40 space-y-2.5">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[11px] text-indigo-300 font-bold flex items-center gap-1.5">
+                                    <span class="text-xs sm:text-sm text-indigo-300 font-bold flex items-center gap-2">
                                         <span>🎯</span>
                                         <span>كتلة الإجابة المباشرة (Direct-Answer Block للاقتباس في ChatGPT):</span>
                                     </span>
-                                    <span class="text-[10px] text-indigo-400 font-mono"><span x-text="samples[activeTab].words"></span> كلمة (المدى الذهبي 20–80)</span>
+                                    <span class="text-xs text-indigo-400 font-mono"><span x-text="samples[activeTab].words"></span> كلمة (المدى الذهبي 20–80)</span>
                                 </div>
-                                <p class="text-xs text-slate-300 leading-relaxed font-sans" x-text="'&ldquo;' + samples[activeTab].snippet + '&rdquo;'"></p>
+                                <p class="text-sm sm:text-base text-slate-200 leading-relaxed font-sans" x-text="'&ldquo;' + samples[activeTab].snippet + '&rdquo;'"></p>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-2.5 text-xs">
                                 <template x-for="sch in samples[activeTab].schemas" :key="sch">
-                                    <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-mono text-[11px]" x-text="sch"></span>
+                                    <span class="px-3.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-mono text-xs font-semibold" x-text="sch"></span>
                                 </template>
                             </div>
                         </div>
 
                         <!-- Right 1 Col: Score Gauge & Terms -->
-                        <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-4 text-center">
+                        <div class="p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between space-y-5 text-center">
                             <div>
-                                <span class="text-xs text-slate-400 font-bold block mb-2">سكور الصدارة اللحظي</span>
-                                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-emerald-500 via-cyan-400 to-indigo-500 p-1 mx-auto shadow-xl shadow-emerald-500/20">
+                                <span class="text-sm text-slate-300 font-bold block mb-3">سكور الصدارة اللحظي</span>
+                                <div class="w-28 h-28 rounded-full bg-gradient-to-tr from-emerald-500 via-cyan-400 to-indigo-500 p-1 mx-auto shadow-xl shadow-emerald-500/20">
                                     <div class="w-full h-full bg-slate-950 rounded-full flex flex-col items-center justify-center">
-                                        <span class="text-3xl font-black text-white" x-text="samples[activeTab].score"></span>
-                                        <span class="text-[10px] text-emerald-400 font-bold" x-text="samples[activeTab].scoreText"></span>
+                                        <span class="text-4xl font-black text-white" x-text="samples[activeTab].score"></span>
+                                        <span class="text-xs text-emerald-400 font-bold mt-0.5" x-text="samples[activeTab].scoreText"></span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="text-right space-y-1.5 text-[11px] pt-3 border-t border-slate-800">
-                                <span class="text-slate-400 font-bold block text-[10px] mb-1">مصطلحات المنافسين المغطاة:</span>
+                            <div class="text-right space-y-2 text-xs sm:text-sm pt-4 border-t border-slate-800">
+                                <span class="text-slate-400 font-bold block text-xs mb-2">مصطلحات المنافسين المغطاة:</span>
                                 <template x-for="term in samples[activeTab].terms" :key="term.name">
-                                    <div class="flex items-center justify-between text-slate-300">
+                                    <div class="flex items-center justify-between text-slate-200">
                                         <span x-text="term.name"></span>
                                         <span class="text-emerald-400 font-bold" x-text="term.count"></span>
                                     </div>
@@ -316,7 +316,7 @@
 
                             <!-- Clickable Action Button for WP & Schema Preview -->
                             <button type="button" @click="showWpModal = true"
-                                    class="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-white text-[11px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-500/10">
+                                    class="p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/10 active:scale-95">
                                 <span>🚀</span>
                                 <span>جاهز للنشر الفوري على WordPress (اضغط للمعاينة)</span>
                             </button>
@@ -324,20 +324,20 @@
                     </div>
 
                     <!-- Bottom Bar of the Sandbox -->
-                    <div class="bg-slate-950/90 px-6 py-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                        <span class="text-slate-400">💡 يمكنك تعديل وتوليد مقالات حية بنفسك من داخل لوحة التحكم.</span>
-                        <div class="flex items-center gap-3">
+                    <div class="bg-slate-950/90 px-6 py-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+                        <span class="text-slate-300">💡 يمكنك تعديل وتوليد مقالات حية بنفسك من داخل لوحة التحكم.</span>
+                        <div class="flex items-center gap-4">
                             <button type="button" @click="activeArticleModal = activeTab"
-                                    class="text-indigo-400 hover:text-indigo-300 font-bold underline cursor-pointer">
+                                    class="text-indigo-400 hover:text-indigo-300 font-bold underline cursor-pointer text-sm">
                                 قراءة المقال الكامل ومخطط Schema ↗
                             </button>
                             @auth
-                                <a href="{{ route('articles.index') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl transition">
+                                <a href="{{ route('articles.index') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl transition text-sm">
                                     ✍️ فتح المحرر الكامل
                                 </a>
                             @else
                                 <a :href="'{{ route('register') }}?niche=' + (activeTab === 'medical' ? 'medical' : (activeTab === 'payment' ? 'ecommerce' : 'tech'))"
-                                   class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5">
+                                   class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
                                     <span>🚀</span>
                                     <span>اشترك في هذا المجال الآن (10 نقاط هدية)</span>
                                 </a>
@@ -347,12 +347,12 @@
                 </div>
             </section>
 
-            <!-- Features / The Closed Loop Section (Now 100% Clickable & Responsive) -->
-            <section id="how-it-works" class="py-20 border-t border-slate-900 max-w-7xl mx-auto px-6">
+            <!-- Features / The Closed Loop Section (Clean, Readable & Polished) -->
+            <section id="how-it-works" class="py-24 border-t border-slate-900 max-w-7xl mx-auto px-6">
                 <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">معمارية النظام المغلق</span>
-                    <h2 class="text-3xl sm:text-4xl font-black text-white">كيف تغلق منصة Eyes الدائرة لصالح موقعك؟</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-2">
+                    <span class="text-sm font-extrabold text-indigo-400 uppercase tracking-widest block mb-2">معمارية النظام المغلق</span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">كيف تغلق منصة Eyes الدائرة لصالح موقعك؟</h2>
+                    <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
                         أربع خطوات آلية تضمن عدم ضياع أي زائر أو استفسار يبحث عنه عملاؤك. اضغط على أي خطوة للاطلاع على التفاصيل والتجربة:
                     </p>
                 </div>
@@ -360,18 +360,18 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <!-- Step 1 -->
                     <div @click="activeStepModal = 1"
-                         class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800/80 hover:border-indigo-500/60 hover:bg-slate-900/90 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-lg">
+                         class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-xl">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 ✍️
                             </div>
-                            <span class="text-xs font-bold text-indigo-400 block mb-1">الخطوة الأولى</span>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-indigo-300 transition">1. اكتب وافحص السكور</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                            <span class="text-xs sm:text-sm font-extrabold text-indigo-400 block mb-1">الخطوة الأولى</span>
+                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-indigo-300 transition">1. اكتب وافحص السكور</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6 font-normal">
                                 محرر ذكي يحلل أول 10 منافسين في جوجل، ويمنحك سكور صدارة لحظي من 0 إلى 100 مع إرشادات بالكلمات الناقصة.
                             </p>
                         </div>
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-indigo-400 font-bold">
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-sm text-indigo-400 font-bold">
                             <span>جرب المحرر وافحص السكور</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -379,18 +379,18 @@
 
                     <!-- Step 2 -->
                     <div @click="activeStepModal = 2"
-                         class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800/80 hover:border-cyan-500/60 hover:bg-slate-900/90 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-lg">
+                         class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-xl">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 🚀
                             </div>
-                            <span class="text-xs font-bold text-cyan-400 block mb-1">الخطوة الثانية</span>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-300 transition">2. انشر بنقرة زر</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                            <span class="text-xs sm:text-sm font-extrabold text-cyan-400 block mb-1">الخطوة الثانية</span>
+                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-cyan-300 transition">2. انشر بنقرة زر</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6 font-normal">
                                 ربط مباشر بـ WordPress REST API، مع حقن تلقائي لمخططات الـ Schema JSON-LD (Article و FAQPage و Organization).
                             </p>
                         </div>
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-cyan-400 font-bold">
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-sm text-cyan-400 font-bold">
                             <span>معاينة كود النشر و Schema</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -398,18 +398,18 @@
 
                     <!-- Step 3 -->
                     <div @click="scrollToScanner()"
-                         class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800/80 hover:border-violet-500/60 hover:bg-slate-900/90 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-lg">
+                         class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-xl">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-violet-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <div class="w-14 h-14 rounded-2xl bg-violet-500/15 border border-violet-500/30 text-violet-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 📡
                             </div>
-                            <span class="text-xs font-bold text-violet-400 block mb-1">الخطوة الثالثة</span>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-violet-300 transition">3. رصد الاستشهاد بالـ AI</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                            <span class="text-xs sm:text-sm font-extrabold text-violet-400 block mb-1">الخطوة الثالثة</span>
+                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-violet-300 transition">3. رصد الاستشهاد بالـ AI</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6 font-normal">
                                 فحص دوري يومي لأسئلة عملائك في ChatGPT وPerplexity، ومطابقة ما إذا كان موقعك مقتبساً برابط حقيقي (Citation Link).
                             </p>
                         </div>
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-violet-400 font-bold">
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-sm text-violet-400 font-bold">
                             <span>افحص استشهاد موقعك الآن ⚡</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -417,18 +417,18 @@
 
                     <!-- Step 4 -->
                     <div @click="activeStepModal = 4"
-                         class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800/80 hover:border-emerald-500/60 hover:bg-slate-900/90 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-lg">
+                         class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between group shadow-xl">
                         <div>
-                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                                 🔄
                             </div>
-                            <span class="text-xs font-bold text-emerald-400 block mb-1">الخطوة الرابعة</span>
-                            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-emerald-300 transition">4. الإصلاح الذاتي التلقائي</h3>
-                            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                            <span class="text-xs sm:text-sm font-extrabold text-emerald-400 block mb-1">الخطوة الرابعة</span>
+                            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-emerald-300 transition">4. الإصلاح الذاتي التلقائي</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed mb-6 font-normal">
                                 عند غياب موقعك عن إجابة الـ AI، يولد النظام فقرة الإجابة المباشرة، يحدث المقال على ووردبريس، ويعيد الفحص خلال 48 ساعة.
                             </p>
                         </div>
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-emerald-400 font-bold">
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-sm text-emerald-400 font-bold">
                             <span>شاهد كيف تُغلق الدائرة</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -442,11 +442,11 @@
             </section>
 
             <!-- Articles Showcase Section (With Full Article Viewers) -->
-            <section id="articles-showcase" class="py-20 max-w-7xl mx-auto px-6">
+            <section id="articles-showcase" class="py-24 max-w-7xl mx-auto px-6">
                 <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">معرض النماذج المتصدرة</span>
-                    <h2 class="text-3xl sm:text-4xl font-black text-white">كيف تبدو المقالات المصنوعة بتقنية Eyes؟</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-2">
+                    <span class="text-sm font-extrabold text-indigo-400 uppercase tracking-widest block mb-2">معرض النماذج المتصدرة</span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">كيف تبدو المقالات المصنوعة بتقنية Eyes؟</h2>
+                    <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
                         نماذج واقعية من مقالات تم تحسينها عبر المنصة، تتصدر نتائج البحث وتقتبسها خوارزميات ChatGPT و Perplexity. اضغط على أي نموذج لقراءته بالكامل مع كود Schema:
                     </p>
                 </div>
@@ -454,29 +454,29 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <!-- Showcase Card 1 -->
                     <div @click="activeArticleModal = 'medical'"
-                         class="p-7 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-5 group shadow-xl">
-                        <div class="space-y-3 text-right">
+                         class="p-8 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-6 group shadow-xl">
+                        <div class="space-y-4 text-right">
                             <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-bold">
+                                <span class="px-3.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">
                                     طبي / تغذية علاجية
                                 </span>
-                                <div class="flex items-center gap-1 text-xs text-slate-400">
-                                    <span class="font-bold text-white">96</span> / 100 سكور
+                                <div class="flex items-center gap-1.5 text-sm text-slate-400">
+                                    <span class="font-extrabold text-white text-base">96</span> / 100 سكور
                                 </div>
                             </div>
-                            <h3 class="text-base font-bold text-white leading-snug group-hover:text-indigo-300 transition">
+                            <h3 class="text-lg sm:text-xl font-black text-white leading-snug group-hover:text-indigo-300 transition">
                                 تفتيت الدهون بالتبريد: الدليل الطبي الكامل للنتائج والأسعار
                             </h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">
+                            <p class="text-sm text-slate-300 leading-relaxed font-normal">
                                 تم تصميمه بكتلة إجابة مباشرة مكونة من 45 كلمة تشرح آلية الـ Cryolipolysis، مع جدول مقارنة مقتبس كلياً في Google AI Overview.
                             </p>
-                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] text-slate-300">
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-200 leading-relaxed">
                                 <span class="text-indigo-400 font-bold block mb-1">الاستشهاد المرصود:</span>
                                 "مستشهد به في ChatGPT Search و Perplexity برابط مصدر أول"
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-indigo-400 font-bold">
+                        <div class="pt-5 border-t border-slate-800 flex items-center justify-between text-sm text-indigo-400 font-bold">
                             <span>👁️ قراءة المقال الكامل ومخطط Schema</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -484,29 +484,29 @@
 
                     <!-- Showcase Card 2 -->
                     <div @click="activeArticleModal = 'payment'"
-                         class="p-7 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-5 group shadow-xl">
-                        <div class="space-y-3 text-right">
+                         class="p-8 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-6 group shadow-xl">
+                        <div class="space-y-4 text-right">
                             <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-[11px] font-bold">
+                                <span class="px-3.5 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-bold">
                                     سيو وتجارة إلكترونية
                                 </span>
-                                <div class="flex items-center gap-1 text-xs text-slate-400">
-                                    <span class="font-bold text-white">94</span> / 100 سكور
+                                <div class="flex items-center gap-1.5 text-sm text-slate-400">
+                                    <span class="font-extrabold text-white text-base">94</span> / 100 سكور
                                 </div>
                             </div>
-                            <h3 class="text-base font-bold text-white leading-snug group-hover:text-cyan-300 transition">
+                            <h3 class="text-lg sm:text-xl font-black text-white leading-snug group-hover:text-cyan-300 transition">
                                 أفضل بوابات الدفع الإلكتروني في مصر للمتاجر والشركات
                             </h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">
+                            <p class="text-sm text-slate-300 leading-relaxed font-normal">
                                 تحليل شامل لمقارنة فواتيرك وPaymob وInstaPay والعمولات، منظم بأسلوب المقارنة (X vs Y) المفضل لمحركات الذكاء الاصطناعي.
                             </p>
-                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] text-slate-300">
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-200 leading-relaxed">
                                 <span class="text-cyan-400 font-bold block mb-1">الاستشهاد المرصود:</span>
                                 "مقتبس في إجابات أسئلة المقارنة كأفضل ملخص محايد"
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-cyan-400 font-bold">
+                        <div class="pt-5 border-t border-slate-800 flex items-center justify-between text-sm text-cyan-400 font-bold">
                             <span>👁️ قراءة المقال الكامل ومخطط Schema</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -514,29 +514,29 @@
 
                     <!-- Showcase Card 3 -->
                     <div @click="activeArticleModal = 'geo'"
-                         class="p-7 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-violet-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-5 group shadow-xl">
-                        <div class="space-y-3 text-right">
+                         class="p-8 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-violet-500/60 hover:bg-slate-900 transition-all cursor-pointer transform hover:-translate-y-1 flex flex-col justify-between space-y-6 group shadow-xl">
+                        <div class="space-y-4 text-right">
                             <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20 text-[11px] font-bold">
+                                <span class="px-3.5 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20 text-xs font-bold">
                                     تقنية وبرمجيات
                                 </span>
-                                <div class="flex items-center gap-1 text-xs text-slate-400">
-                                    <span class="font-bold text-white">95</span> / 100 سكور
+                                <div class="flex items-center gap-1.5 text-sm text-slate-400">
+                                    <span class="font-extrabold text-white text-base">95</span> / 100 سكور
                                 </div>
                             </div>
-                            <h3 class="text-base font-bold text-white leading-snug group-hover:text-violet-300 transition">
+                            <h3 class="text-lg sm:text-xl font-black text-white leading-snug group-hover:text-violet-300 transition">
                                 ما هو الـ GEO وكيف تؤهل موقعك للظهور في نماذج الـ LLM؟
                             </h3>
-                            <p class="text-xs text-slate-400 leading-relaxed">
+                            <p class="text-sm text-slate-300 leading-relaxed font-normal">
                                 أول مقال عربي يشرح معايير Generative Engine Optimization، مصمم بتنسيق مستندات llms.txt المدعومة في محركات البحث الذكية.
                             </p>
-                            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-[11px] text-slate-300">
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 text-xs sm:text-sm text-slate-200 leading-relaxed">
                                 <span class="text-violet-400 font-bold block mb-1">الاستشهاد المرصود:</span>
                                 "المصدر العربي المعتمد لتعريف مصطلح الـ GEO"
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-violet-400 font-bold">
+                        <div class="pt-5 border-t border-slate-800 flex items-center justify-between text-sm text-violet-400 font-bold">
                             <span>👁️ قراءة المقال الكامل ومخطط Schema</span>
                             <span class="group-hover:translate-x-[-4px] transition-transform">←</span>
                         </div>
@@ -545,89 +545,89 @@
             </section>
 
             <!-- Pricing Preview Section on Homepage -->
-            <section id="pricing" class="py-20 border-t border-slate-900 max-w-7xl mx-auto px-6">
+            <section id="pricing" class="py-24 border-t border-slate-900 max-w-7xl mx-auto px-6">
                 <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest block mb-2">خطط الاشتراك المرنة</span>
-                    <h2 class="text-3xl sm:text-4xl font-black text-white">ابدأ بصدارة مجالك بأقل تكلفة بالجنيه المصري</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-2">
+                    <span class="text-sm font-extrabold text-indigo-400 uppercase tracking-widest block mb-2">خطط الاشتراك المرنة</span>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">ابدأ بصدارة مجالك بأقل تكلفة بالجنيه المصري</h2>
+                    <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
                         دفع محلي عبر فواتيرك، فودافون كاش، الكروت البنكية، أو إنستاباي، دون الحاجة لكروت دولارية.
                     </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
                     <!-- Basic -->
-                    <div class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
+                    <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between shadow-xl">
                         <div class="space-y-6 text-right">
                             <div>
-                                <h3 class="text-lg font-bold text-white mb-1">أساسي (Basic)</h3>
-                                <div class="flex items-baseline gap-1 mt-3">
-                                    <span class="text-4xl font-black text-white">99</span>
-                                    <span class="text-xs text-slate-400">ج.م / شهرياً</span>
+                                <h3 class="text-xl font-black text-white mb-1">أساسي (Basic)</h3>
+                                <div class="flex items-baseline gap-1.5 mt-3">
+                                    <span class="text-5xl font-black text-white">99</span>
+                                    <span class="text-sm text-slate-400 font-bold">ج.م / شهرياً</span>
                                 </div>
                             </div>
-                            <div class="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
-                                <div class="flex items-center gap-2">✓ <strong>10</strong> مقالات متصدرة شهرياً</div>
-                                <div class="flex items-center gap-2">✓ <strong>100</strong> نقطة ذكاء اصطناعي</div>
-                                <div class="flex items-center gap-2">✓ المحرر الذكي وسكور الصدارة</div>
-                                <div class="flex items-center gap-2">✓ موقع ومدونة واحدة متصلة</div>
+                            <div class="pt-6 border-t border-slate-800 space-y-3.5 text-sm text-slate-200">
+                                <div class="flex items-center gap-2.5">✓ <strong>10</strong> مقالات متصدرة شهرياً</div>
+                                <div class="flex items-center gap-2.5">✓ <strong>100</strong> نقطة ذكاء اصطناعي</div>
+                                <div class="flex items-center gap-2.5">✓ المحرر الذكي وسكور الصدارة اللحظي</div>
+                                <div class="flex items-center gap-2.5">✓ موقع ومدونة واحدة متصلة</div>
                             </div>
                         </div>
                         <div class="pt-8">
-                            <a href="{{ route('pricing') }}" class="block w-full text-center py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+                            <a href="{{ route('pricing') }}" class="block w-full text-center py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition active:scale-95">
                                 اشترك في باقة أساسي
                             </a>
                         </div>
                     </div>
 
                     <!-- Pro (Featured) -->
-                    <div class="p-8 rounded-3xl bg-gradient-to-b from-indigo-950/70 to-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/10 scale-105 z-10 flex flex-col justify-between relative">
-                        <div class="absolute -top-3.5 right-1/2 translate-x-1/2 bg-indigo-600 text-white font-black text-[11px] px-4 py-1 rounded-full shadow-lg">
+                    <div class="p-8 rounded-3xl bg-gradient-to-b from-indigo-950/80 to-slate-900 border-2 border-indigo-500 shadow-2xl shadow-indigo-500/20 lg:scale-105 z-10 flex flex-col justify-between relative">
+                        <div class="absolute -top-3.5 right-1/2 translate-x-1/2 bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-black text-xs px-5 py-1 rounded-full shadow-lg">
                             الأكثر طلباً ⭐
                         </div>
                         <div class="space-y-6 text-right">
                             <div>
-                                <h3 class="text-lg font-bold text-white mb-1">برو (Pro)</h3>
-                                <div class="flex items-baseline gap-1 mt-3">
-                                    <span class="text-4xl font-black text-white">249</span>
-                                    <span class="text-xs text-slate-400">ج.م / شهرياً</span>
+                                <h3 class="text-xl font-black text-white mb-1">برو (Pro)</h3>
+                                <div class="flex items-baseline gap-1.5 mt-3">
+                                    <span class="text-5xl font-black text-white">249</span>
+                                    <span class="text-sm text-slate-400 font-bold">ج.م / شهرياً</span>
                                 </div>
                             </div>
-                            <div class="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
-                                <div class="flex items-center gap-2">✓ <strong>40</strong> مقالاً متصدراً شهرياً</div>
-                                <div class="flex items-center gap-2">✓ <strong>500</strong> نقطة ذكاء اصطناعي</div>
-                                <div class="flex items-center gap-2">✓ <strong>25</strong> سؤال رصد GEO يومياً</div>
-                                <div class="flex items-center gap-2">✓ النشر الفوري على ووردبريس مع Schema</div>
-                                <div class="flex items-center gap-2">✓ الدايرة المقفولة للإصلاح التلقائي</div>
-                                <div class="flex items-center gap-2">✓ 3 مواقع متصلة</div>
+                            <div class="pt-6 border-t border-slate-800 space-y-3.5 text-sm text-slate-200">
+                                <div class="flex items-center gap-2.5">✓ <strong>40</strong> مقالاً متصدراً شهرياً</div>
+                                <div class="flex items-center gap-2.5">✓ <strong>500</strong> نقطة ذكاء اصطناعي</div>
+                                <div class="flex items-center gap-2.5">✓ <strong>25</strong> سؤال رصد GEO يومياً</div>
+                                <div class="flex items-center gap-2.5">✓ النشر الفوري على ووردبريس مع Schema</div>
+                                <div class="flex items-center gap-2.5">✓ الدايرة المقفولة للإصلاح الذاتي</div>
+                                <div class="flex items-center gap-2.5">✓ 3 مواقع متصلة</div>
                             </div>
                         </div>
                         <div class="pt-8">
-                            <a href="{{ route('pricing') }}" class="block w-full text-center py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shadow-lg shadow-indigo-600/30 transition">
+                            <a href="{{ route('pricing') }}" class="block w-full text-center py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm shadow-xl shadow-indigo-600/30 transition active:scale-95">
                                 اشترك في باقة برو الآن
                             </a>
                         </div>
                     </div>
 
                     <!-- Business -->
-                    <div class="p-8 rounded-3xl bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
+                    <div class="p-8 rounded-3xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between shadow-xl">
                         <div class="space-y-6 text-right">
                             <div>
-                                <h3 class="text-lg font-bold text-white mb-1">أعمال ووكالات (Business)</h3>
-                                <div class="flex items-baseline gap-1 mt-3">
-                                    <span class="text-4xl font-black text-white">499</span>
-                                    <span class="text-xs text-slate-400">ج.م / شهرياً</span>
+                                <h3 class="text-xl font-black text-white mb-1">أعمال ووكالات (Business)</h3>
+                                <div class="flex items-baseline gap-1.5 mt-3">
+                                    <span class="text-5xl font-black text-white">499</span>
+                                    <span class="text-sm text-slate-400 font-bold">ج.م / شهرياً</span>
                                 </div>
                             </div>
-                            <div class="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
-                                <div class="flex items-center gap-2">✓ <strong>150</strong> مقالاً متصدراً شهرياً</div>
-                                <div class="flex items-center gap-2">✓ <strong>2,000</strong> نقطة ذكاء اصطناعي</div>
-                                <div class="flex items-center gap-2">✓ <strong>100</strong> سؤال رصد GEO يومياً</div>
-                                <div class="flex items-center gap-2">✓ 10 مواقع ومدونات متصلة</div>
-                                <div class="flex items-center gap-2">✓ دعم فني مخصص وأولوية في المعالجة</div>
+                            <div class="pt-6 border-t border-slate-800 space-y-3.5 text-sm text-slate-200">
+                                <div class="flex items-center gap-2.5">✓ <strong>150</strong> مقالاً متصدراً شهرياً</div>
+                                <div class="flex items-center gap-2.5">✓ <strong>2,000</strong> نقطة ذكاء اصطناعي</div>
+                                <div class="flex items-center gap-2.5">✓ <strong>100</strong> سؤال رصد GEO يومياً</div>
+                                <div class="flex items-center gap-2.5">✓ 10 مواقع ومدونات متصلة</div>
+                                <div class="flex items-center gap-2.5">✓ دعم فني مخصص وأولوية في المعالجة</div>
                             </div>
                         </div>
                         <div class="pt-8">
-                            <a href="{{ route('pricing') }}" class="block w-full text-center py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-700 transition">
+                            <a href="{{ route('pricing') }}" class="block w-full text-center py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition active:scale-95">
                                 اشترك في باقة الأعمال
                             </a>
                         </div>
@@ -655,15 +655,15 @@
                     </div>
                 </div>
 
-                <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
+                <div class="space-y-4 text-sm sm:text-base text-slate-200 leading-relaxed">
                     <p>
                         عند إدخال كلمتك المفتاحية المستهدفة، يسحب محرك **Eyes** فورياً المقالات العشر الأولى في جوجل، ويحلل:
                     </p>
-                    <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200">
-                        <div class="flex items-center gap-2">✓ كثافة وتوزيع المصطلحات الدلالية (LSI)</div>
-                        <div class="flex items-center gap-2">✓ عدد الكلمات المثالي لتجاوز المنافسين</div>
-                        <div class="flex items-center gap-2">✓ صياغة كتلة الإجابة المباشرة (Direct-Answer)</div>
-                        <div class="flex items-center gap-2">✓ مخططات Schema التي يفضلها الذكاء الاصطناعي</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-5 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200 text-sm">
+                        <div class="flex items-center gap-2.5">✓ كثافة وتوزيع المصطلحات الدلالية (LSI)</div>
+                        <div class="flex items-center gap-2.5">✓ عدد الكلمات المثالي لتجاوز المنافسين</div>
+                        <div class="flex items-center gap-2.5">✓ صياغة كتلة الإجابة المباشرة (Direct-Answer)</div>
+                        <div class="flex items-center gap-2.5">✓ مخططات Schema التي يفضلها الذكاء الاصطناعي</div>
                     </div>
                     <p>
                         كل كلمة تكتبها تُحدث سكور الصدارة من <strong>0 إلى 100</strong> باللون الأخضر في الوقت الفعلي حتى تصل لنسبة تفوق مضمونة!
@@ -671,11 +671,11 @@
                 </div>
 
                 <div class="mt-8 pt-6 border-t border-slate-800 flex items-center justify-end gap-3">
-                    <button type="button" @click="activeStepModal = null" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">إغلاق</button>
+                    <button type="button" @click="activeStepModal = null" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-sm font-bold">إغلاق</button>
                     @auth
-                        <a href="{{ route('articles.index') }}" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">فتح محرر المقالات الآن ✍️</a>
+                        <a href="{{ route('articles.index') }}" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30">فتح محرر المقالات الآن ✍️</a>
                     @else
-                        <a href="{{ route('register') }}" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">ابدأ تجربة المحرر (10 نقاط مجاناً) 🚀</a>
+                        <a href="{{ route('register') }}" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/30">ابدأ تجربة المحرر (10 نقاط مجاناً) 🚀</a>
                     @endauth
                 </div>
             </div>
@@ -696,14 +696,14 @@
                     </div>
                 </div>
 
-                <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
+                <div class="space-y-4 text-sm sm:text-base text-slate-200 leading-relaxed">
                     <p>
                         لا حاجة لنسخ ولصق المقال يدوياً! بمجرد اكتمال السكور، اضغط <strong>نشر فوري</strong> ليتم إرساله كمسودة أو منشور رسمي في موقع ووردبريس مع حقول الـ Meta ومخططات Schema المترابطة:
                     </p>
 
-                    <div class="relative p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left font-mono text-[11px] text-cyan-300 overflow-x-auto" dir="ltr">
+                    <div class="relative p-5 rounded-2xl bg-slate-950 border border-slate-800 text-left font-mono text-xs sm:text-sm text-cyan-300 overflow-x-auto" dir="ltr">
                         <button type="button" @click="copyCode(document.getElementById('schema-code').innerText)"
-                                class="absolute top-3 right-3 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-[10px] font-sans font-bold flex items-center gap-1 cursor-pointer">
+                                class="absolute top-3 right-3 bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-sans font-bold flex items-center gap-1.5 cursor-pointer">
                             <span x-text="copied ? '✓ تم النسخ' : '📋 نسخ الكود'"></span>
                         </button>
 @verbatim
@@ -766,26 +766,26 @@
                     </div>
                 </div>
 
-                <div class="space-y-4 text-xs text-slate-300 leading-relaxed">
+                <div class="space-y-4 text-sm sm:text-base text-slate-200 leading-relaxed">
                     <p>
                         ماذا يحدث عندما لا يستشهد ChatGPT أو Perplexity بموقعك في أحد الأسئلة الحيوية لعملائك؟
                     </p>
 
-                    <div class="space-y-3 p-5 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200">
+                    <div class="space-y-4 p-6 rounded-2xl bg-slate-950 border border-slate-800 text-slate-200 text-sm">
                         <div class="flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                            <span class="w-7 h-7 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
                             <p>يرصد النظام غياب موقعك عن إجابة الذكاء الاصطناعي ويسجل الاستشهاد لصالح المنافسين.</p>
                         </div>
                         <div class="flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                            <span class="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
                             <p>يولد محرك الـ AI تلقائياً فقرة إجابة مباشرة بديلة ومحسنة تفوق صياغة المنافس (Direct-Answer Block).</p>
                         </div>
                         <div class="flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                            <span class="w-7 h-7 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
                             <p>يتم تحديث المقال فورياً على ووردبريس مع تصحيح حقول Schema دون أي تدخل بشري.</p>
                         </div>
                         <div class="flex items-start gap-3">
-                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">4</span>
+                            <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
                             <p>يعيد النظام فحص السؤال بعد 48 ساعة للتأكد من انتقال الاستشهاد الرسمي إلى موقعك.</p>
                         </div>
                     </div>
@@ -817,33 +817,33 @@
                 </div>
 
                 <!-- Scrollable Article Content -->
-                <div class="space-y-6 text-xs sm:text-sm text-slate-300 leading-relaxed overflow-y-auto pr-2 pl-4 py-2">
+                <div class="space-y-6 text-sm sm:text-base text-slate-200 leading-relaxed overflow-y-auto pr-2 pl-4 py-2">
                     <!-- Direct Answer Box -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-indigo-950/50 border border-indigo-500/40 space-y-2">
-                        <div class="flex items-center justify-between text-indigo-300 font-bold text-xs">
-                            <span class="flex items-center gap-1.5">🎯 كتلة الإجابة المباشرة (Direct-Answer Block):</span>
-                            <span class="font-mono text-[10px] text-indigo-400">مقتبس في إجابات الذكاء الاصطناعي</span>
+                    <div class="p-5 sm:p-6 rounded-2xl bg-indigo-950/60 border border-indigo-500/40 space-y-2.5">
+                        <div class="flex items-center justify-between text-indigo-300 font-bold text-sm">
+                            <span class="flex items-center gap-2">🎯 كتلة الإجابة المباشرة (Direct-Answer Block):</span>
+                            <span class="font-mono text-xs text-indigo-400">مقتبس في إجابات الذكاء الاصطناعي</span>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans"
+                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed font-sans"
                            x-text="activeArticleModal ? samples[activeArticleModal].snippet : ''"></p>
                     </div>
 
                     <!-- Article Body Preview -->
-                    <div class="space-y-4 text-xs text-slate-300">
-                        <h4 class="text-sm font-bold text-white border-r-2 border-indigo-500 pr-2">1. مقدمة وأهمية الموضوع</h4>
-                        <p>
+                    <div class="space-y-5 text-sm text-slate-200">
+                        <h4 class="text-base font-bold text-white border-r-4 border-indigo-500 pr-3">1. مقدمة وأهمية الموضوع</h4>
+                        <p class="leading-relaxed">
                             يعتمد نجاح المقالات في عصر الـ Generative Engine Optimization (GEO) على الإجابة عن استفسار الباحث بشكل مباشر وموجز في أول 50 كلمة، مع تدعيم المقال بالحقائق الموثقة والأرقام التي تبحث عنها خوارزميات محركات البحث الذكية.
                         </p>
 
-                        <h4 class="text-sm font-bold text-white border-r-2 border-indigo-500 pr-2">2. الأسئلة الشائعة ومخطط FAQ Schema</h4>
-                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <h4 class="text-base font-bold text-white border-r-4 border-indigo-500 pr-3">2. الأسئلة الشائعة ومخطط FAQ Schema</h4>
+                        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
                             <div class="font-bold text-white">س: ما الفارق الأساسي بين السيو التقليدي والـ GEO؟</div>
-                            <div class="text-slate-400">ج: السيو يركز على ترتيب الروابط الزرقاء في محرك البحث، بينما الـ GEO يركز على أن يُصبح مقالك هو المصدر المباشر الذي يعتمد عليه روبوت الذكاء الاصطناعي في صياغة إجابته.</div>
+                            <div class="text-slate-300 leading-relaxed">ج: السيو يركز على ترتيب الروابط الزرقاء في محرك البحث، بينما الـ GEO يركز على أن يُصبح مقالك هو المصدر المباشر الذي يعتمد عليه روبوت الذكاء الاصطناعي في صياغة إجابته.</div>
                         </div>
 
-                        <h4 class="text-sm font-bold text-white border-r-2 border-indigo-500 pr-2">3. المخطط الهيكلي (Schema JSON-LD) المحقون تلقائياً</h4>
+                        <h4 class="text-base font-bold text-white border-r-4 border-indigo-500 pr-3">3. المخطط الهيكلي (Schema JSON-LD) المحقون تلقائياً</h4>
 @verbatim
-                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-left font-mono text-[10px] text-indigo-300" dir="ltr">
+                        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-left font-mono text-xs sm:text-sm text-indigo-300 overflow-x-auto" dir="ltr">
                             {"@context":"https://schema.org","@type":"Article","speakable":{"cssSelector":[".direct-answer-block"]}}
                         </div>
 @endverbatim
