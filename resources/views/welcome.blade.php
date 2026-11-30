@@ -666,7 +666,8 @@
                                 class="absolute top-3 right-3 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-[10px] font-sans font-bold flex items-center gap-1 cursor-pointer">
                             <span x-text="copied ? '✓ تم النسخ' : '📋 نسخ الكود'"></span>
                         </button>
-                        <pre id="schema-code">&lt;script type="application/ld+json"&gt;
+@verbatim
+<pre id="schema-code">&lt;script type="application/ld+json"&gt;
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -695,6 +696,7 @@
   ]
 }
 &lt;/script&gt;</pre>
+@endverbatim
                     </div>
                 </div>
 
@@ -800,9 +802,11 @@
                         </div>
 
                         <h4 class="text-sm font-bold text-white border-r-2 border-indigo-500 pr-2">3. المخطط الهيكلي (Schema JSON-LD) المحقون تلقائياً</h4>
+@verbatim
                         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-left font-mono text-[10px] text-indigo-300" dir="ltr">
                             {"@context":"https://schema.org","@type":"Article","speakable":{"cssSelector":[".direct-answer-block"]}}
                         </div>
+@endverbatim
                     </div>
                 </div>
 
