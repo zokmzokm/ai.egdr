@@ -64,6 +64,36 @@ class DatabaseSeeder extends Seeder
         );
         $this->command?->info("✓ تم تجهيز حساب العميل التجريبي: {$client->email} (كلمة المرور: client123456)");
 
+        // 2.2 Seed Demo Project for client
+        $demoProject = \App\Models\Project::firstOrCreate(
+            ['domain' => 'zaqam-clinic.com'],
+            [
+                'user_id' => $client->id,
+                'name' => 'عيادات د. محمد الزقم للتغذية والعلاج الطبيعي',
+                'default_location_code' => 2818, // Egypt
+                'dialect' => 'egyptian',
+                'wp_url' => 'https://zaqam-clinic.com',
+            ]
+        );
+
+        \App\Models\Keyword::firstOrCreate(
+            ['project_id' => $demoProject->id, 'keyword' => 'أفضل تقنيات تفتيت الدهون الموضعية'],
+            [
+                'location_code' => 2818,
+                'language_code' => 'ar',
+                'last_checked_at' => now(),
+            ]
+        );
+
+        \App\Models\Keyword::firstOrCreate(
+            ['project_id' => $demoProject->id, 'keyword' => 'علاج الانزلاق الغضروفي بدون جراحة'],
+            [
+                'location_code' => 2818,
+                'language_code' => 'ar',
+                'last_checked_at' => now(),
+            ]
+        );
+
         // 3. Seed Default System Settings
         Setting::set('exchange_rate_usd_egp', (float) env('EXCHANGE_RATE_USD_EGP', 50.00));
         Setting::set('initial_free_credits', (int) env('INITIAL_FREE_CREDITS', 10));

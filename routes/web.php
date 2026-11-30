@@ -129,11 +129,11 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth'])->group(function () {
     // 1-Click Switch from Super Admin to Client Demo Experience
     Route::post('/admin/switch-to-client', function () {
-        if (! auth()->user()->is_admin && ! session()->has('impersonating_admin_id')) {
+        if (! auth()->user()?->is_admin && ! session()->has('impersonating_admin_id')) {
             abort(403);
         }
 
-        $adminId = auth()->id();
+        $adminId = session('impersonating_admin_id') ?: auth()->id();
         $client = \App\Models\User::where('email', 'client@ai.egdr.net')->first();
         if ($client) {
             session()->put('impersonating_admin_id', $adminId);

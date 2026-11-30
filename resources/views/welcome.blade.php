@@ -98,11 +98,11 @@
         </div>
 
         <!-- Super Admin Impersonation Alert Banner -->
-        @if (session('impersonating_admin_id'))
+        @if (session('impersonating_admin_id') && auth()->check())
             <div class="relative z-[60] bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-2.5 text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
                 <div class="flex items-center gap-2">
                     <span class="text-base animate-bounce">👤</span>
-                    <span>أنت الآن في وضع <strong>تجربة العميل (Client Demo Mode)</strong> بحساب: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ auth()->user()->email }}</code> — الرصيد: {{ auth()->user()->ai_credits_balance }} نقطة.</span>
+                    <span>أنت الآن في وضع <strong>تجربة العميل (Client Demo Mode)</strong> بحساب: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ auth()->user()?->email }}</code> — الرصيد: {{ auth()->user()?->ai_credits_balance }} نقطة.</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('dashboard') }}" class="text-xs bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg transition">
@@ -154,7 +154,7 @@
                 <!-- Auth / Action Buttons -->
                 <div class="flex items-center gap-3">
                     @auth
-                        @if (auth()->user()->is_admin)
+                        @if (auth()->user()?->is_admin)
                             <form action="{{ route('admin.switch-to-client') }}" method="POST" class="hidden sm:inline">
                                 @csrf
                                 <button type="submit" title="الانتقال الفوري لتجربة المنصة كعميل عادي"
