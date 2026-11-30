@@ -76,6 +76,9 @@ Route::middleware('auth')->group(function () {
     // Article Editor Routes
     Route::get('/projects/{project}/articles/create', \App\Livewire\Articles\ArticleEditor::class)->name('articles.create');
     Route::get('/articles/{article}/edit', \App\Livewire\Articles\ArticleEditor::class)->name('articles.edit');
+
+    // GEO Monitoring & Closed Loop Routes
+    Route::get('/projects/{project}/geo', \App\Livewire\Geo\GeoDashboard::class)->name('projects.geo');
 });
 
 /*

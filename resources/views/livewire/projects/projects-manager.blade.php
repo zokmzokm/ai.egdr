@@ -135,22 +135,31 @@
                             <p class="text-xs text-slate-400 font-mono">{{ $selectedProject->domain }} • الدولة: {{ $selectedProject->default_location_code == 2818 ? 'مصر' : 'الخليج' }}</p>
                         </div>
 
-                        <!-- Add Keyword Form -->
-                        <form wire:submit="addKeyword" class="flex items-center gap-2">
-                            <input type="text" wire:model="newKeyword" placeholder="أضف كلمة مفتاحية جديدة..."
-                                class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">
-                            <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl border border-slate-700 transition whitespace-nowrap">
-                                ➕ إضافة
-                            </button>
-                        </form>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('projects.geo', ['project' => $selectedProject->id]) }}"
+                                class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white font-bold text-xs px-4 py-2 rounded-xl border border-indigo-500/30 transition flex items-center gap-1.5 whitespace-nowrap">
+                                <span>📡</span>
+                                <span>رصد الـ GEO والذكاء الاصطناعي</span>
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Keywords List -->
                     <div class="space-y-4">
-                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                            <span>الكلمات المفتاحية للموقع</span>
-                            <span class="text-xs font-normal text-slate-500">({{ $selectedProject->keywords->count() }})</span>
-                        </h3>
+                        <div class="flex items-center justify-between gap-4">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span>الكلمات المفتاحية للموقع</span>
+                                <span class="text-xs font-normal text-slate-500">({{ $selectedProject->keywords->count() }})</span>
+                            </h3>
+
+                            <form wire:submit="addKeyword" class="flex items-center gap-2">
+                                <input type="text" wire:model="newKeyword" placeholder="أضف كلمة مفتاحية..."
+                                    class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">
+                                <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                    ➕ إضافة
+                                </button>
+                            </form>
+                        </div>
 
                         @if ($selectedProject->keywords->isEmpty())
                             <div class="p-8 rounded-2xl bg-slate-900/40 border border-dashed border-slate-800 text-center text-xs text-slate-500">
