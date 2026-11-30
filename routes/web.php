@@ -1,12 +1,20 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthController;
+use App\Livewire\Admin\GatewaysManager;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 
+/*
+|--------------------------------------------------------------------------
+| Public Routes
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
 // Health check endpoint for host verification & uptime monitoring
 Route::get('/health', function () {
@@ -41,3 +49,37 @@ Route::get('/health', function () {
     ], $status === 'healthy' ? 200 : 503);
 });
 
+/*
+|--------------------------------------------------------------------------
+| Guest Authentication Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Authenticated User Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', \App\Livewire\Projects\ProjectsManager::class)->name('dashboard');
+    Route::get('/projects/create', \App\Livewire\Projects\ProjectsManager::class)->name('projects.create');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Protected Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/gateways', GatewaysManager::class)->name('gateways');
+});

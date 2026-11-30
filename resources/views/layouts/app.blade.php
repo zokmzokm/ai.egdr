@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? 'لوحة التحكم' }} | Eyes (آيز)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+    @livewireStyles
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+    <!-- Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+                    <span class="text-2xl">👁️</span>
+                    <span class="text-xl font-black tracking-tight text-white">Eyes</span>
+                    <span class="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">آيز</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-300">
+                    <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl hover:text-white hover:bg-slate-800 transition {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-white' : '' }}">
+                        المشاريع
+                    </a>
+                    @if (auth()->user()?->is_admin)
+                        <a href="{{ route('admin.gateways') }}" class="px-3 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300' : '' }}">
+                            ⚙️ إدارة البوابات (Admin)
+                        </a>
+                    @endif
+                </nav>
+            </div>
+
+            <!-- User Credits & Profile -->
+            <div class="flex items-center gap-4">
+                <!-- AI Credits Balance -->
+                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3.5 py-1.5 rounded-full text-xs">
+                    <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
+                    <span class="font-black text-white text-sm">{{ auth()->user()->ai_credits_balance }}</span>
+                    <span class="text-slate-500">نقطة</span>
+                </div>
+
+                <!-- User Dropdown / Logout -->
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-xs font-bold text-white">{{ auth()->user()->name }}</div>
+                        <div class="text-[11px] text-slate-400">{{ auth()->user()->email }}</div>
+                    </div>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" title="تسجيل الخروج" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/60 transition text-xs">
+                            خروج
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+        {{ $slot ?? '' }}
+        @yield('content')
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© {{ date('Y') }} Eyes — منصة السيو والـ GEO العربية الذكية.</p>
+            <div class="flex items-center gap-4">
+                <a href="/health" target="_blank" class="text-emerald-400 hover:underline">حالة النظام</a>
+                <span>•</span>
+                <a href="https://github.com/zokmzokm/ai.egdr" target="_blank" class="hover:text-slate-300">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    @livewireScripts
+</body>
+</html>
