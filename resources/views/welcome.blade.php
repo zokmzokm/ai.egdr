@@ -97,6 +97,27 @@
             <div class="absolute bottom-10 left-1/3 w-[36rem] h-[36rem] bg-violet-600/15 rounded-full blur-[140px]"></div>
         </div>
 
+        <!-- Super Admin Impersonation Alert Banner -->
+        @if (session('impersonating_admin_id'))
+            <div class="relative z-[60] bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-2.5 text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="text-base animate-bounce">👤</span>
+                    <span>أنت الآن في وضع <strong>تجربة العميل (Client Demo Mode)</strong> بحساب: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ auth()->user()->email }}</code> — الرصيد: {{ auth()->user()->ai_credits_balance }} نقطة.</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('dashboard') }}" class="text-xs bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-lg transition">
+                        📊 لوحة تحكم العميل
+                    </a>
+                    <form action="{{ route('admin.switch-back') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="bg-white text-slate-950 px-3.5 py-1 rounded-lg text-xs font-black hover:bg-amber-100 transition shadow cursor-pointer">
+                            🛡️ إنهاء والعودة لحساب السوبر أدمن
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
+
         <!-- Navigation Bar -->
         <header class="relative z-50 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl sticky top-0">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -133,6 +154,16 @@
                 <!-- Auth / Action Buttons -->
                 <div class="flex items-center gap-3">
                     @auth
+                        @if (auth()->user()->is_admin)
+                            <form action="{{ route('admin.switch-to-client') }}" method="POST" class="hidden sm:inline">
+                                @csrf
+                                <button type="submit" title="الانتقال الفوري لتجربة المنصة كعميل عادي"
+                                        class="bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow">
+                                    <span>👤</span>
+                                    <span>تجربة كعميل</span>
+                                </button>
+                            </form>
+                        @endif
                         <a href="{{ route('articles.index') }}" class="text-xs text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-2 rounded-xl hover:bg-indigo-500/20 transition font-bold hidden sm:inline-flex items-center gap-1.5">
                             <span>✍️</span>
                             <span>المقالات والمحرر</span>
@@ -158,22 +189,24 @@
         <main class="relative z-10 flex-1">
             <!-- Hero Section -->
             <section class="glow-mesh pt-12 pb-16 lg:pt-20 lg:pb-24 text-center px-6 max-w-6xl mx-auto">
-                <!-- Badge -->
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-indigo-500/10 via-cyan-500/10 to-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs sm:text-sm font-bold mb-8 shadow-inner animate-fade-in">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                    <span>المنصة العربية الأولى المتخصصة في الـ SEO والـ GEO (Generative Engine Optimization)</span>
+                <!-- Brand Promo Badge -->
+                <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-gradient-to-r from-indigo-500/20 via-cyan-500/20 to-violet-500/20 border border-indigo-500/40 text-white text-xs sm:text-sm font-bold mb-8 shadow-xl shadow-indigo-500/10 animate-fade-in">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+                    <span class="font-black text-indigo-400 text-sm tracking-wide">👁️ Eyes — آيز</span>
+                    <span class="text-slate-500">|</span>
+                    <span>عينك الذكية على صدارة محركات البحث وإجابات الذكاء الاصطناعي (GEO & SEO)</span>
                 </div>
 
-                <!-- Main Title -->
+                <!-- Main Brand Headline -->
                 <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight sm:leading-tight lg:leading-tight mb-8">
-                    لا تكتفِ بتصدر جوجل.. <br class="hidden sm:inline">
-                    اجعل <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-400 to-violet-400">ChatGPT و Perplexity</span> <br>
-                    يستشهدان بموقعك <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-400 to-cyan-300">كمصدر أول!</span>
+                    مع منصة <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-300 to-indigo-300">Eyes (آيز)</span>.. <br class="hidden sm:inline">
+                    اجعل محركات الـ AI تفتح أعينها على موقعك <br>
+                    ليكون <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-400 to-cyan-300">المصدر الأول المقتبس</span> في ChatGPT وجوجل!
                 </h1>
 
-                <!-- Subtitle -->
-                <p class="max-w-3xl mx-auto text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed mb-10 font-normal">
-                    منصة ذكية تُغلق الدائرة بالكامل: تحلل منافسي جوجل وذكاء الـ AI، تكتب المقال المتصدر لحظياً، تنشره بضغطة زر على ووردبريس مع بيانات Schema المترابطة، وترصد ظهورك اليومي مع إصلاح الفجوات تلقائياً.
+                <!-- Brand Story Subtitle -->
+                <p class="max-w-3xl mx-auto text-base sm:text-lg lg:text-xl text-slate-200 leading-relaxed mb-10 font-normal">
+                    <strong class="text-white font-black text-lg text-indigo-400">Eyes (آيز)</strong> هي عينك التي لا تنام على الويب: ترصد بدقة ما يبحث عنه عملاؤك، تكشف وتستبق أسرار منافسيك في جوجل، تصيغ مقالات متصدرة بكتل إجابات مباشرة لـ ChatGPT وPerplexity، تنشرها بنقرة زر على WordPress مع مخططات Schema، وتصلح فجوات ظهورك تلقائياً في دورة مغلقة 24 ساعة.
                 </p>
 
                 <!-- Primary CTAs -->

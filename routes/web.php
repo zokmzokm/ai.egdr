@@ -122,9 +122,42 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin Protected Routes
+| Admin Protected Routes & Role Switcher
 |--------------------------------------------------------------------------
 */
+
+Route::middleware(['auth'])->group(function () {
+    // 1-Click Switch from Super Admin to Client Demo Experience
+    Route::post('/admin/switch-to-client', function () {
+        if (! auth()->user()->is_admin && ! session()->has('impersonating_admin_id')) {
+            abort(403);
+        }
+
+        $adminId = auth()->id();
+        $client = \App\Models\User::where('email', 'client@ai.egdr.net')->first();
+        if ($client) {
+            session()->put('impersonating_admin_id', $adminId);
+            auth()->login($client);
+            return redirect()->route('dashboard')->with('status', 'تم التبديل إلى حساب العميل التجريبي بنجاح! يمكنك الآن تجربة المنصة كعميل.');
+        }
+
+        return back()->with('error', 'حساب العميل التجريبي غير متوفر.');
+    })->name('admin.switch-to-client');
+
+    // 1-Click Switch back to Super Admin
+    Route::post('/admin/switch-back', function () {
+        $adminId = session()->pull('impersonating_admin_id');
+        if ($adminId) {
+            $admin = \App\Models\User::find($adminId);
+            if ($admin && $admin->is_admin) {
+                auth()->login($admin);
+                return redirect()->route('admin.gateways')->with('status', 'تمت العودة لحساب السوبر أدمن بنجاح!');
+            }
+        }
+
+        return redirect()->route('dashboard');
+    })->name('admin.switch-back');
+});
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/gateways', GatewaysManager::class)->name('gateways');
