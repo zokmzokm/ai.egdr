@@ -9,16 +9,19 @@ use RuntimeException;
 class GeminiAiProvider implements AiProvider
 {
     protected string $apiKey;
+
     protected string $model;
+
     protected float $costPerMillionInput;
+
     protected float $costPerMillionOutput;
 
     public function __construct(array $credentials = [], array $settings = [])
     {
         $this->apiKey = $credentials['api_key'] ?? config('services.gemini.key', env('GEMINI_API_KEY', ''));
         $this->model = $settings['model'] ?? 'gemini-1.5-flash';
-        $this->costPerMillionInput = (float)($settings['cost_input_per_m'] ?? 0.075); // $0.075 / 1M tokens
-        $this->costPerMillionOutput = (float)($settings['cost_output_per_m'] ?? 0.30); // $0.30 / 1M tokens
+        $this->costPerMillionInput = (float) ($settings['cost_input_per_m'] ?? 0.075); // $0.075 / 1M tokens
+        $this->costPerMillionOutput = (float) ($settings['cost_output_per_m'] ?? 0.30); // $0.30 / 1M tokens
     }
 
     public function generate(string $prompt, array $options = []): array
@@ -34,9 +37,9 @@ class GeminiAiProvider implements AiProvider
             'contents' => [
                 [
                     'parts' => [
-                        ['text' => $prompt]
-                    ]
-                ]
+                        ['text' => $prompt],
+                    ],
+                ],
             ],
             'generationConfig' => [
                 'temperature' => $options['temperature'] ?? 0.7,
@@ -44,18 +47,18 @@ class GeminiAiProvider implements AiProvider
             ],
         ];
 
-        if (!empty($options['system_instruction'])) {
+        if (! empty($options['system_instruction'])) {
             $payload['systemInstruction'] = [
                 'parts' => [
-                    ['text' => $options['system_instruction']]
-                ]
+                    ['text' => $options['system_instruction']],
+                ],
             ];
         }
 
         $response = Http::timeout(120)->post($url, $payload);
 
-        if (!$response->successful()) {
-            throw new RuntimeException('Gemini API Error: ' . $response->body());
+        if (! $response->successful()) {
+            throw new RuntimeException('Gemini API Error: '.$response->body());
         }
 
         $data = $response->json();
@@ -94,20 +97,20 @@ class GeminiAiProvider implements AiProvider
             'contents' => [
                 [
                     'parts' => [
-                        ['text' => $question]
-                    ]
-                ]
+                        ['text' => $question],
+                    ],
+                ],
             ],
             'tools' => [
                 [
-                    'googleSearch' => (object)[]
-                ]
-            ]
+                    'googleSearch' => (object) [],
+                ],
+            ],
         ];
 
         $response = Http::timeout(120)->post($url, $payload);
-        if (!$response->successful()) {
-            throw new RuntimeException('Gemini Search Grounding Error: ' . $response->body());
+        if (! $response->successful()) {
+            throw new RuntimeException('Gemini Search Grounding Error: '.$response->body());
         }
 
         $data = $response->json();
@@ -137,7 +140,7 @@ class GeminiAiProvider implements AiProvider
                     }
                 }
 
-                if (!$isTarget && !empty($uri)) {
+                if (! $isTarget && ! empty($uri)) {
                     $competitors[] = [
                         'title' => $title,
                         'url' => $uri,

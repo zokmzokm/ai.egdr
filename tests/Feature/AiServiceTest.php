@@ -43,15 +43,15 @@ class AiServiceTest extends TestCase
                     [
                         'content' => [
                             'parts' => [
-                                ['text' => 'مقال تجريبي تم توليده بنجاح من الذكاء الاصطناعي.']
-                            ]
-                        ]
-                    ]
+                                ['text' => 'مقال تجريبي تم توليده بنجاح من الذكاء الاصطناعي.'],
+                            ],
+                        ],
+                    ],
                 ],
                 'usageMetadata' => [
                     'promptTokenCount' => 100,
                     'candidatesTokenCount' => 200,
-                ]
+                ],
             ], 200),
         ]);
 

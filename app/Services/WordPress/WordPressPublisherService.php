@@ -19,17 +19,18 @@ class WordPressPublisherService
             throw new RuntimeException('بيانات ربط ووردبريس غير مكتملة لهذا الموقع.');
         }
 
-        $endpoint = rtrim($project->wp_url, '/') . '/wp-json/wp/v2/users/me';
+        $endpoint = rtrim($project->wp_url, '/').'/wp-json/wp/v2/users/me';
 
         $response = Http::withBasicAuth($project->wp_username, $project->wp_app_password)
             ->timeout(20)
             ->get($endpoint);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw new RuntimeException("فشل الاتصال بـ WordPress: {$response->status()} - {$response->body()}");
         }
 
         $data = $response->json();
+
         return [
             'success' => true,
             'user_id' => $data['id'] ?? null,
@@ -48,11 +49,11 @@ class WordPressPublisherService
         }
 
         $baseUrl = rtrim($project->wp_url, '/');
-        $endpoint = $baseUrl . '/wp-json/wp/v2/posts';
-        $isUpdate = !empty($article->wp_post_id);
+        $endpoint = $baseUrl.'/wp-json/wp/v2/posts';
+        $isUpdate = ! empty($article->wp_post_id);
 
         if ($isUpdate) {
-            $endpoint .= '/' . $article->wp_post_id;
+            $endpoint .= '/'.$article->wp_post_id;
         }
 
         // Build Schema if not already generated
@@ -60,7 +61,7 @@ class WordPressPublisherService
         if (empty($schemaJson)) {
             $schemaRaw = SchemaBuilderService::buildArticleGraph([
                 'title' => $article->title,
-                'url' => $baseUrl . '/' . ($article->slug ?: 'post-' . $article->id),
+                'url' => $baseUrl.'/'.($article->slug ?: 'post-'.$article->id),
                 'site_name' => $project->name,
                 'site_url' => $project->domain,
             ]);
@@ -70,8 +71,8 @@ class WordPressPublisherService
         }
 
         // Prepare content with injected Schema tag
-        $schemaScript = '<script type="application/ld+json">' . json_encode($schemaJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
-        $finalContentHtml = ($article->content_html ?: $article->content) . "\n\n" . $schemaScript;
+        $schemaScript = '<script type="application/ld+json">'.json_encode($schemaJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).'</script>';
+        $finalContentHtml = ($article->content_html ?: $article->content)."\n\n".$schemaScript;
 
         $payload = [
             'title' => $article->title,
@@ -84,13 +85,13 @@ class WordPressPublisherService
             ->timeout(60)
             ->post($endpoint, $payload);
 
-        if (!$response->successful()) {
-            throw new RuntimeException("فشل النشر على ووردبريس: " . $response->body());
+        if (! $response->successful()) {
+            throw new RuntimeException('فشل النشر على ووردبريس: '.$response->body());
         }
 
         $data = $response->json();
         $wpPostId = $data['id'] ?? null;
-        $publishedLink = $data['link'] ?? ($baseUrl . '/' . $article->slug);
+        $publishedLink = $data['link'] ?? ($baseUrl.'/'.$article->slug);
 
         // Update local article record
         $article->update([

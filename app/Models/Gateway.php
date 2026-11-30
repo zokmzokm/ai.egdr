@@ -37,6 +37,7 @@ class Gateway extends Model
         if ($type) {
             $q->where('type', $type);
         }
+
         return $q->orderBy('sort');
     }
 

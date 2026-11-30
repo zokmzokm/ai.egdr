@@ -20,7 +20,9 @@ class ArticleEditorAndPublishTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Project $project;
+
     protected Keyword $keyword;
 
     protected function setUp(): void
@@ -63,7 +65,7 @@ class ArticleEditorAndPublishTest extends TestCase
         $this->assertEquals('نظام الكيتو دايت للمبتدئين', $component->get('targetKeyword'));
 
         // Input content with direct answer block and headings
-        $content = "
+        $content = '
             <p>نظام الكيتو دايت للمبتدئين هو حمية غذائية منخفضة الكربوهيدرات وعالية الدهون الصحية تحفز الجسم على حرق الدهون المخزنة بدقة وأمان.</p>
             <h2>كيف تبدأ نظام الكيتو دايت للمبتدئين؟</h2>
             <p>يتم تقليل النشويات لأقل من 50 جرام يومياً وزيادة الدهون المفيدة كزيت الزيتون والأفوكادو لتعزيز صحة 100% من أعضاء الجسم.</p>
@@ -71,10 +73,10 @@ class ArticleEditorAndPublishTest extends TestCase
                 <li>تناول البيض واللحوم الطبيعية</li>
                 <li>تجنب السكريات والمخبوزات</li>
             </ul>
-        ";
+        ';
 
         $component->set('title', 'دليلك الشامل: نظام الكيتو دايت للمبتدئين')
-                  ->set('content', $content);
+            ->set('content', $content);
 
         $score = $component->get('score');
         $this->assertGreaterThanOrEqual(60, $score);
@@ -113,15 +115,15 @@ class ArticleEditorAndPublishTest extends TestCase
                     [
                         'content' => [
                             'parts' => [
-                                ['text' => '<p>نظام الكيتو دايت للمبتدئين هو برنامج غذائي متطور يعتمد على تقليل النشويات لرفع كفاءة حرق الدهون في الجسم بنسبة تفوق 70%.</p><h2>ما هي أهم مميزات نظام الكيتو دايت للمبتدئين؟</h2><ul><li>طاقة مستمرة طوال اليوم</li><li>إنقاص الوزن بسرعة وأمان</li></ul>']
-                            ]
-                        ]
-                    ]
+                                ['text' => '<p>نظام الكيتو دايت للمبتدئين هو برنامج غذائي متطور يعتمد على تقليل النشويات لرفع كفاءة حرق الدهون في الجسم بنسبة تفوق 70%.</p><h2>ما هي أهم مميزات نظام الكيتو دايت للمبتدئين؟</h2><ul><li>طاقة مستمرة طوال اليوم</li><li>إنقاص الوزن بسرعة وأمان</li></ul>'],
+                            ],
+                        ],
+                    ],
                 ],
                 'usageMetadata' => [
                     'promptTokenCount' => 150,
                     'candidatesTokenCount' => 400,
-                ]
+                ],
             ], 200),
         ]);
 
@@ -162,7 +164,7 @@ class ArticleEditorAndPublishTest extends TestCase
             ], 201),
         ]);
 
-        $publisher = new WordPressPublisherService();
+        $publisher = new WordPressPublisherService;
         $result = $publisher->publishArticle($this->project, $article, 'publish');
 
         $this->assertTrue($result['success']);

@@ -11,14 +11,18 @@ use Livewire\Component;
 class PricingPlans extends Component
 {
     public ?int $selectedPlanId = null;
+
     public string $paymentMethod = 'card'; // card, wallet, instapay
 
     // InstaPay form fields
     public string $senderName = '';
+
     public string $transferRef = '';
+
     public string $notes = '';
 
     public bool $showCheckoutModal = false;
+
     public bool $isSubmitted = false;
 
     public function mount()
@@ -49,7 +53,7 @@ class PricingPlans extends Component
                 'transferRef' => 'required|string|min:4',
             ]);
 
-            $instaService = new InstaPayService();
+            $instaService = new InstaPayService;
             $instaService->submitReceipt($user, $plan, [
                 'sender_name' => $this->senderName,
                 'transfer_ref' => $this->transferRef,
@@ -58,11 +62,12 @@ class PricingPlans extends Component
 
             $this->isSubmitted = true;
             session()->flash('success', 'تم استلام بيانات تحويل InstaPay بنجاح! سيتم تفعيل باقتك فور مراجعة الإيصال.');
+
             return;
         }
 
         // Paymob card or mobile wallet
-        $paymob = new PaymobService();
+        $paymob = new PaymobService;
         $checkout = $paymob->initiatePayment($plan->price_egp, [
             'name' => $user->name,
             'email' => $user->email,

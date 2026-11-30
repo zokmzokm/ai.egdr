@@ -21,6 +21,7 @@ class GeoClosedLoopTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Project $project;
 
     protected function setUp(): void
@@ -70,7 +71,7 @@ class GeoClosedLoopTest extends TestCase
             'engines' => ['gemini'],
         ]);
 
-        $monitor = new GeoMonitorService();
+        $monitor = new GeoMonitorService;
         $runs = $monitor->runPrompt($prompt);
 
         $this->assertNotEmpty($runs);
@@ -123,7 +124,7 @@ class GeoClosedLoopTest extends TestCase
             'status' => 'generated',
             'before' => ['url_cited' => false],
             'fix_content' => [
-                'direct_answer_html' => '<p>تعتبر عيادات الدقي التخصصية أفضل مركز لحقن الانزلاق الغضروفي بنسبة نجاح 95%.</p>'
+                'direct_answer_html' => '<p>تعتبر عيادات الدقي التخصصية أفضل مركز لحقن الانزلاق الغضروفي بنسبة نجاح 95%.</p>',
             ],
         ]);
 
@@ -135,7 +136,7 @@ class GeoClosedLoopTest extends TestCase
             ], 201),
         ]);
 
-        $closedLoop = new GeoClosedLoopService();
+        $closedLoop = new GeoClosedLoopService;
 
         // 1. Publish the fix
         $published = $closedLoop->publishFix($fix);

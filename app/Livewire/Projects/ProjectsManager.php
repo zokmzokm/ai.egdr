@@ -7,21 +7,27 @@ use App\Models\Project;
 use App\Models\SerpResult;
 use App\Models\SerpSnapshot;
 use App\Services\Serp\SerpService;
-use Exception;
 use Livewire\Component;
 
 class ProjectsManager extends Component
 {
     public $showCreateModal = false;
+
     public $selectedProjectId = null;
 
     // New project fields
     public $name = '';
+
     public $domain = '';
+
     public $defaultLocationCode = 2818; // Egypt
+
     public $dialect = 'fusha';
+
     public $wpUrl = '';
+
     public $wpUsername = '';
+
     public $wpAppPassword = '';
 
     // New keyword field
@@ -29,6 +35,7 @@ class ProjectsManager extends Component
 
     // Selected keyword SERP analysis data
     public $analyzingKeywordId = null;
+
     public $serpAnalysis = null;
 
     protected $rules = [
@@ -89,7 +96,7 @@ class ProjectsManager extends Component
         $keyword = Keyword::with('project')->findOrFail($keywordId);
         $this->analyzingKeywordId = $keywordId;
 
-        $serpService = new SerpService();
+        $serpService = new SerpService;
         $serpData = $serpService->fetchSerp($keyword->keyword, $keyword->location_code, $keyword->language_code);
 
         // Store snapshot if not from cache
@@ -136,7 +143,7 @@ class ProjectsManager extends Component
             ? $projects->firstWhere('id', $this->selectedProjectId)
             : $projects->first();
 
-        if ($selectedProject && !$this->selectedProjectId) {
+        if ($selectedProject && ! $this->selectedProjectId) {
             $this->selectedProjectId = $selectedProject->id;
         }
 

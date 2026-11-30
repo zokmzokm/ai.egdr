@@ -18,24 +18,35 @@ use Livewire\Component;
 class ArticleEditor extends Component
 {
     public ?int $articleId = null;
+
     public int $projectId;
+
     public ?int $keywordId = null;
 
     public string $title = '';
+
     public string $slug = '';
+
     public string $content = '';
+
     public string $targetKeyword = '';
 
     // Score & Diagnostics
     public int $score = 0;
+
     public array $scoreBreakdown = [];
+
     public array $competitorTerms = [];
+
     public array $coveredTerms = [];
+
     public array $missingTerms = [];
 
     // Generation / Loading state
     public bool $isGenerating = false;
+
     public bool $isPublishing = false;
+
     public ?string $publishedUrl = null;
 
     public function mount(?int $articleId = null, ?int $projectId = null, ?int $keywordId = null)
@@ -51,16 +62,16 @@ class ArticleEditor extends Component
             $this->score = $article->score;
             $this->scoreBreakdown = $article->score_breakdown ?? [];
             $this->targetKeyword = $article->keyword?->keyword ?? '';
-            $this->publishedUrl = $article->wp_post_id ? ($article->project->wp_url . '/' . $article->slug) : null;
+            $this->publishedUrl = $article->wp_post_id ? ($article->project->wp_url.'/'.$article->slug) : null;
         } else {
-            $this->projectId = (int)$projectId;
-            $this->keywordId = $keywordId ? (int)$keywordId : null;
+            $this->projectId = (int) $projectId;
+            $this->keywordId = $keywordId ? (int) $keywordId : null;
 
             if ($this->keywordId) {
                 $kw = Keyword::where('id', $this->keywordId)->first();
                 if ($kw) {
                     $this->targetKeyword = $kw->keyword;
-                    $this->title = 'دليل شامل عن ' . $kw->keyword;
+                    $this->title = 'دليل شامل عن '.$kw->keyword;
                     $this->slug = Str::slug($kw->keyword, '-', null);
                 }
             }
@@ -72,7 +83,9 @@ class ArticleEditor extends Component
 
     public function loadCompetitorTerms()
     {
-        if (!$this->keywordId) return;
+        if (! $this->keywordId) {
+            return;
+        }
 
         $snapshot = SerpSnapshot::where('keyword_id', $this->keywordId)
             ->latest('fetched_at')
@@ -99,7 +112,7 @@ class ArticleEditor extends Component
 
     public function updatedTitle()
     {
-        if (!$this->slug) {
+        if (! $this->slug) {
             $this->slug = Str::slug($this->title, '-', null);
         }
         $this->recalculateScore();
@@ -136,7 +149,7 @@ class ArticleEditor extends Component
 
         $schemaRaw = SchemaBuilderService::buildArticleGraph([
             'title' => $this->title,
-            'url' => ($project->wp_url ?: 'https://' . $project->domain) . '/' . ($this->slug ?: 'article'),
+            'url' => ($project->wp_url ?: 'https://'.$project->domain).'/'.($this->slug ?: 'article'),
             'site_name' => $project->name,
             'site_url' => $project->domain,
         ]);
@@ -195,8 +208,8 @@ class ArticleEditor extends Component
 
         $this->isGenerating = true;
 
-        $termsPrompt = !empty($this->competitorTerms)
-            ? 'المصطلحات والكيانات التي يجب تضمينها بشكل طبيعي: ' . implode('، ', array_keys(array_slice($this->competitorTerms, 0, 10)))
+        $termsPrompt = ! empty($this->competitorTerms)
+            ? 'المصطلحات والكيانات التي يجب تضمينها بشكل طبيعي: '.implode('، ', array_keys(array_slice($this->competitorTerms, 0, 10)))
             : '';
 
         $dialectInstruction = $project->dialect === 'egyptian'
@@ -236,7 +249,7 @@ class ArticleEditor extends Component
 
             session()->flash('success', 'تم توليد المقال بنجاح وحساب السكور اللحظي!');
         } catch (Exception $e) {
-            session()->flash('error', 'فشل التوليد: ' . $e->getMessage());
+            session()->flash('error', 'فشل التوليد: '.$e->getMessage());
         } finally {
             $this->isGenerating = false;
         }
@@ -253,14 +266,14 @@ class ArticleEditor extends Component
         $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
         $article = Article::where('id', $this->articleId)->where('user_id', auth()->id())->firstOrFail();
 
-        $publisher = new WordPressPublisherService();
+        $publisher = new WordPressPublisherService;
 
         try {
             $result = $publisher->publishArticle($project, $article, 'publish');
             $this->publishedUrl = $result['link'];
             session()->flash('success', "تم نشر المقال بنجاح على WordPress! الرابط: {$result['link']}");
         } catch (Exception $e) {
-            session()->flash('error', 'فشل النشر: ' . $e->getMessage());
+            session()->flash('error', 'فشل النشر: '.$e->getMessage());
         } finally {
             $this->isPublishing = false;
         }

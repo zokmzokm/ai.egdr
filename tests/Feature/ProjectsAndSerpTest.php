@@ -77,7 +77,7 @@ class ProjectsAndSerpTest extends TestCase
             'language_code' => 'ar',
         ]);
 
-        $serpService = new SerpService();
+        $serpService = new SerpService;
 
         // 1. First fetch (creates snapshot & results)
         $firstFetch = $serpService->fetchSerp($keyword->keyword, $keyword->location_code, $keyword->language_code);

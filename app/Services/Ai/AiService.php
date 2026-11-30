@@ -62,7 +62,7 @@ class AiService
     ): array {
         // 1. Quota check
         $requiredCredits = $options['credits_cost'] ?? 1;
-        if ($user && !$user->hasAiCredits($requiredCredits)) {
+        if ($user && ! $user->hasAiCredits($requiredCredits)) {
             throw new RuntimeException('رصيدك من نقاط الذكاء الاصطناعي لا يكفي لإتمام هذه العملية.');
         }
 
@@ -82,8 +82,8 @@ class AiService
             $error = $e->getMessage();
             throw $e;
         } finally {
-            $durationMs = (int)((microtime(true) - $startTime) * 1000);
-            $exchangeRate = (float)Setting::get('exchange_rate_usd_egp', 50.00);
+            $durationMs = (int) ((microtime(true) - $startTime) * 1000);
+            $exchangeRate = (float) Setting::get('exchange_rate_usd_egp', 50.00);
 
             $costUsd = $result['cost_usd'] ?? 0.0;
             $costEgp = round($costUsd * $exchangeRate, 4);

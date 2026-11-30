@@ -13,7 +13,7 @@ class ArabicTextService
         'أنا', 'نحن', 'كان', 'كانت', 'يكون', 'تكون', 'ما', 'لا', 'لم', 'لن', 'إن',
         'أن', 'كل', 'بعض', 'غير', 'سوف', 'قد', 'ثم', 'أو', 'أم', 'بل', 'لكن',
         'حيث', 'إذا', 'إذ', 'لو', 'لما', 'بين', 'حول', 'فوق', 'تحت', 'أمام', 'خلف',
-        'مثل', 'كما', 'بينما', 'حتى', 'أي', 'أيها', 'أيتها', 'و', 'ف', 'ب', 'ل', 'ك'
+        'مثل', 'كما', 'بينما', 'حتى', 'أي', 'أيها', 'أيتها', 'و', 'ف', 'ب', 'ل', 'ك',
     ];
 
     /**
@@ -55,10 +55,10 @@ class ArabicTextService
         $normalized = self::normalize($text);
         // Remove punctuation and numbers
         $clean = preg_replace('/[^\p{Arabic}\s]/u', ' ', $normalized);
-        $words = array_filter(explode(' ', $clean), fn($w) => mb_strlen(trim($w)) > 1);
+        $words = array_filter(explode(' ', $clean), fn ($w) => mb_strlen(trim($w)) > 1);
 
         if ($excludeStopWords) {
-            $words = array_filter($words, fn($w) => !in_array($w, self::$stopWords));
+            $words = array_filter($words, fn ($w) => ! in_array($w, self::$stopWords));
         }
 
         return array_values($words);
@@ -106,17 +106,18 @@ class ArabicTextService
         // 2. Bigrams
         $wordCount = count($words);
         for ($i = 0; $i < $wordCount - 1; $i++) {
-            $bigram = $words[$i] . ' ' . $words[$i + 1];
+            $bigram = $words[$i].' '.$words[$i + 1];
             $frequencies[$bigram] = ($frequencies[$bigram] ?? 0) + 1;
         }
 
         // 3. Trigrams
         for ($i = 0; $i < $wordCount - 2; $i++) {
-            $trigram = $words[$i] . ' ' . $words[$i + 1] . ' ' . $words[$i + 2];
+            $trigram = $words[$i].' '.$words[$i + 1].' '.$words[$i + 2];
             $frequencies[$trigram] = ($frequencies[$trigram] ?? 0) + 1;
         }
 
         arsort($frequencies);
+
         return array_slice($frequencies, 0, $limit, true);
     }
 

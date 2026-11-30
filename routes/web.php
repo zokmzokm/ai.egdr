@@ -2,9 +2,15 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Livewire\Admin\GatewaysManager;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
+use App\Livewire\Articles\ArticleEditor;
+use App\Livewire\Billing\PricingPlans;
+use App\Livewire\Geo\GeoDashboard;
+use App\Livewire\Projects\ProjectsManager;
+use App\Models\Project;
+use App\Services\Seo\LlmsTxtGeneratorService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,7 +30,7 @@ Route::get('/health', function () {
     try {
         DB::connection()->getPdo();
         $dbOk = true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $dbError = $e->getMessage();
     }
 
@@ -32,7 +38,7 @@ Route::get('/health', function () {
     try {
         Cache::put('health_check', true, 10);
         $cacheOk = Cache::get('health_check') === true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         // Cache error
     }
 
@@ -41,7 +47,7 @@ Route::get('/health', function () {
     return response()->json([
         'app' => 'Eyes',
         'status' => $status,
-        'database' => $dbOk ? 'connected' : 'error: ' . $dbError,
+        'database' => $dbOk ? 'connected' : 'error: '.$dbError,
         'cache' => $cacheOk ? 'working' : 'error',
         'php' => PHP_VERSION,
         'laravel' => app()->version(),
@@ -70,26 +76,26 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', \App\Livewire\Projects\ProjectsManager::class)->name('dashboard');
-    Route::get('/projects/create', \App\Livewire\Projects\ProjectsManager::class)->name('projects.create');
+    Route::get('/dashboard', ProjectsManager::class)->name('dashboard');
+    Route::get('/projects/create', ProjectsManager::class)->name('projects.create');
 
     // Article Editor Routes
-    Route::get('/projects/{project}/articles/create', \App\Livewire\Articles\ArticleEditor::class)->name('articles.create');
-    Route::get('/articles/{article}/edit', \App\Livewire\Articles\ArticleEditor::class)->name('articles.edit');
+    Route::get('/projects/{project}/articles/create', ArticleEditor::class)->name('articles.create');
+    Route::get('/articles/{article}/edit', ArticleEditor::class)->name('articles.edit');
 
     // GEO Monitoring & Closed Loop Routes
-    Route::get('/projects/{project}/geo', \App\Livewire\Geo\GeoDashboard::class)->name('projects.geo');
+    Route::get('/projects/{project}/geo', GeoDashboard::class)->name('projects.geo');
 
     // Billing & Plans
-    Route::get('/pricing', \App\Livewire\Billing\PricingPlans::class)->name('pricing');
+    Route::get('/pricing', PricingPlans::class)->name('pricing');
 
     // llms.txt & llms-full.txt Generator Route
-    Route::get('/projects/{project}/llms.txt', function (\App\Models\Project $project) {
-        if ($project->user_id !== auth()->id() && !auth()->user()->is_admin) {
+    Route::get('/projects/{project}/llms.txt', function (Project $project) {
+        if ($project->user_id !== auth()->id() && ! auth()->user()->is_admin) {
             abort(403);
         }
         $full = request()->boolean('full');
-        $content = \App\Services\Seo\LlmsTxtGeneratorService::generate($project, $full);
+        $content = LlmsTxtGeneratorService::generate($project, $full);
 
         return response($content, 200, [
             'Content-Type' => 'text/plain; charset=utf-8',

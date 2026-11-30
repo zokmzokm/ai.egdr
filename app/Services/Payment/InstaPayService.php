@@ -17,7 +17,7 @@ class InstaPayService
             'user_id' => $user->id,
             'plan_id' => $plan->id,
             'gateway' => 'instapay',
-            'gateway_ref' => $details['transfer_ref'] ?? ('instapay_' . uniqid()),
+            'gateway_ref' => $details['transfer_ref'] ?? ('instapay_'.uniqid()),
             'amount_egp' => $plan->price_egp,
             'type' => 'subscription',
             'status' => 'pending',
@@ -36,9 +36,12 @@ class InstaPayService
      */
     public function approvePayment(Payment $payment): bool
     {
-        if ($payment->status === 'paid') return true;
+        if ($payment->status === 'paid') {
+            return true;
+        }
 
         PaymobService::fulfillSubscription($payment);
+
         return true;
     }
 

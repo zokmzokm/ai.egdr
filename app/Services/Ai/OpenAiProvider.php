@@ -9,9 +9,13 @@ use RuntimeException;
 class OpenAiProvider implements AiProvider
 {
     protected string $apiKey;
+
     protected string $baseUrl;
+
     protected string $model;
+
     protected float $costPerMillionInput;
+
     protected float $costPerMillionOutput;
 
     public function __construct(array $credentials = [], array $settings = [])
@@ -19,8 +23,8 @@ class OpenAiProvider implements AiProvider
         $this->apiKey = $credentials['api_key'] ?? config('services.openai.key', env('OPENAI_API_KEY', ''));
         $this->baseUrl = $settings['base_url'] ?? 'https://api.openai.com/v1';
         $this->model = $settings['model'] ?? 'gpt-4o-mini';
-        $this->costPerMillionInput = (float)($settings['cost_input_per_m'] ?? 0.15); // $0.15 / 1M tokens
-        $this->costPerMillionOutput = (float)($settings['cost_output_per_m'] ?? 0.60); // $0.60 / 1M tokens
+        $this->costPerMillionInput = (float) ($settings['cost_input_per_m'] ?? 0.15); // $0.15 / 1M tokens
+        $this->costPerMillionOutput = (float) ($settings['cost_output_per_m'] ?? 0.60); // $0.60 / 1M tokens
     }
 
     public function generate(string $prompt, array $options = []): array
@@ -32,7 +36,7 @@ class OpenAiProvider implements AiProvider
         $model = $options['model'] ?? $this->model;
         $messages = [];
 
-        if (!empty($options['system_instruction'])) {
+        if (! empty($options['system_instruction'])) {
             $messages[] = [
                 'role' => 'system',
                 'content' => $options['system_instruction'],
@@ -55,8 +59,8 @@ class OpenAiProvider implements AiProvider
             ->withToken($this->apiKey)
             ->post("{$this->baseUrl}/chat/completions", $payload);
 
-        if (!$response->successful()) {
-            throw new RuntimeException('OpenAI Compatible API Error: ' . $response->body());
+        if (! $response->successful()) {
+            throw new RuntimeException('OpenAI Compatible API Error: '.$response->body());
         }
 
         $data = $response->json();
@@ -91,7 +95,7 @@ class OpenAiProvider implements AiProvider
         foreach ($targetDomains as $td) {
             if (str_contains(strtolower($answer), strtolower($td))) {
                 $brandMentioned = true;
-                if (preg_match('/https?:\/\/[^\s\)\"\']+' . preg_quote($td, '/') . '[^\s\)\"\']*/i', $answer, $m)) {
+                if (preg_match('/https?:\/\/[^\s\)\"\']+'.preg_quote($td, '/').'[^\s\)\"\']*/i', $answer, $m)) {
                     $urlCited = true;
                     $citationUrl = $m[0];
                 }

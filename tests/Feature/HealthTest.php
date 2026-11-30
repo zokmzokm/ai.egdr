@@ -11,14 +11,14 @@ class HealthTest extends TestCase
         $response = $this->get('/health');
 
         $response->assertStatus(200)
-                 ->assertJsonStructure([
-                     'app',
-                     'status',
-                     'database',
-                     'cache',
-                     'php',
-                     'laravel',
-                     'timestamp',
-                 ]);
+            ->assertJsonStructure([
+                'app',
+                'status',
+                'database',
+                'cache',
+                'php',
+                'laravel',
+                'timestamp',
+            ]);
     }
 }

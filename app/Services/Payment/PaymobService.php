@@ -14,8 +14,11 @@ use RuntimeException;
 class PaymobService implements PaymentGateway
 {
     protected string $apiKey;
+
     protected string $hmacSecret;
+
     protected int $cardIntegrationId;
+
     protected int $walletIntegrationId;
 
     public function __construct(?array $credentials = null, ?array $settings = null)
@@ -23,8 +26,8 @@ class PaymobService implements PaymentGateway
         if ($credentials) {
             $this->apiKey = $credentials['api_key'] ?? '';
             $this->hmacSecret = $credentials['api_secret'] ?? ($credentials['hmac_secret'] ?? '');
-            $this->cardIntegrationId = (int)($settings['card_integration_id'] ?? 0);
-            $this->walletIntegrationId = (int)($settings['wallet_integration_id'] ?? 0);
+            $this->cardIntegrationId = (int) ($settings['card_integration_id'] ?? 0);
+            $this->walletIntegrationId = (int) ($settings['wallet_integration_id'] ?? 0);
         } else {
             $gw = Gateway::where('type', 'payment')->where('driver', 'paymob')->where('is_active', true)->first();
             $creds = $gw?->credentials ?? [];
@@ -32,8 +35,8 @@ class PaymobService implements PaymentGateway
 
             $this->apiKey = $creds['api_key'] ?? env('PAYMOB_API_KEY', '');
             $this->hmacSecret = $creds['api_secret'] ?? env('PAYMOB_HMAC_SECRET', '');
-            $this->cardIntegrationId = (int)($st['card_integration_id'] ?? env('PAYMOB_CARD_INTEGRATION_ID', 0));
-            $this->walletIntegrationId = (int)($st['wallet_integration_id'] ?? env('PAYMOB_WALLET_INTEGRATION_ID', 0));
+            $this->cardIntegrationId = (int) ($st['card_integration_id'] ?? env('PAYMOB_CARD_INTEGRATION_ID', 0));
+            $this->walletIntegrationId = (int) ($st['wallet_integration_id'] ?? env('PAYMOB_WALLET_INTEGRATION_ID', 0));
         }
     }
 
@@ -42,9 +45,9 @@ class PaymobService implements PaymentGateway
         if (empty($this->apiKey)) {
             // Mock checkout response for testing / development without live credentials
             return [
-                'redirect_url' => url('/billing/mock-paymob?amount=' . $amountEgp),
-                'payment_id' => 'mock_paymob_' . uniqid(),
-                'gateway_ref' => 'ref_' . rand(100000, 999999),
+                'redirect_url' => url('/billing/mock-paymob?amount='.$amountEgp),
+                'payment_id' => 'mock_paymob_'.uniqid(),
+                'gateway_ref' => 'ref_'.rand(100000, 999999),
             ];
         }
 
@@ -53,8 +56,8 @@ class PaymobService implements PaymentGateway
             'api_key' => $this->apiKey,
         ]);
 
-        if (!$authRes->successful()) {
-            throw new RuntimeException('Paymob Auth Failed: ' . $authRes->body());
+        if (! $authRes->successful()) {
+            throw new RuntimeException('Paymob Auth Failed: '.$authRes->body());
         }
 
         $token = $authRes->json('token');
@@ -63,13 +66,13 @@ class PaymobService implements PaymentGateway
         $orderRes = Http::post('https://accept.paymob.com/api/ecommerce/orders', [
             'auth_token' => $token,
             'delivery_needed' => 'false',
-            'amount_cents' => (int)($amountEgp * 100),
+            'amount_cents' => (int) ($amountEgp * 100),
             'currency' => 'EGP',
             'items' => [],
         ]);
 
-        if (!$orderRes->successful()) {
-            throw new RuntimeException('Paymob Order Creation Failed: ' . $orderRes->body());
+        if (! $orderRes->successful()) {
+            throw new RuntimeException('Paymob Order Creation Failed: '.$orderRes->body());
         }
 
         $orderId = $orderRes->json('id');
@@ -79,7 +82,7 @@ class PaymobService implements PaymentGateway
 
         $keyRes = Http::post('https://accept.paymob.com/api/acceptance/payment_keys', [
             'auth_token' => $token,
-            'amount_cents' => (int)($amountEgp * 100),
+            'amount_cents' => (int) ($amountEgp * 100),
             'expiration' => 3600,
             'order_id' => $orderId,
             'billing_data' => [
@@ -101,8 +104,8 @@ class PaymobService implements PaymentGateway
             'integration_id' => $integrationId,
         ]);
 
-        if (!$keyRes->successful()) {
-            throw new RuntimeException('Paymob Payment Key Failed: ' . $keyRes->body());
+        if (! $keyRes->successful()) {
+            throw new RuntimeException('Paymob Payment Key Failed: '.$keyRes->body());
         }
 
         $paymentToken = $keyRes->json('token');
@@ -110,8 +113,8 @@ class PaymobService implements PaymentGateway
 
         return [
             'redirect_url' => "https://accept.paymob.com/api/acceptance/iframes/{$iframeId}?payment_token={$paymentToken}",
-            'payment_id' => (string)$orderId,
-            'gateway_ref' => (string)$orderId,
+            'payment_id' => (string) $orderId,
+            'gateway_ref' => (string) $orderId,
         ];
     }
 
@@ -123,26 +126,26 @@ class PaymobService implements PaymentGateway
 
         // Calculate and verify HMAC if secret configured
         $verified = true;
-        if (!empty($this->hmacSecret) && !empty($signature)) {
-            $concatenated = ($obj['amount_cents'] ?? '') .
-                            ($obj['created_at'] ?? '') .
-                            ($obj['currency'] ?? '') .
-                            ($obj['error_occured'] ?? '') .
-                            ($obj['has_parent_transaction'] ?? '') .
-                            ($obj['id'] ?? '') .
-                            ($obj['integration_id'] ?? '') .
-                            ($obj['is_3d_secure'] ?? '') .
-                            ($obj['is_auth'] ?? '') .
-                            ($obj['is_capture'] ?? '') .
-                            ($obj['is_refunded'] ?? '') .
-                            ($obj['is_standalone_payment'] ?? '') .
-                            ($obj['is_voided'] ?? '') .
-                            ($obj['order']['id'] ?? '') .
-                            ($obj['owner'] ?? '') .
-                            ($obj['pending'] ?? '') .
-                            ($obj['source_data']['pan'] ?? '') .
-                            ($obj['source_data']['sub_type'] ?? '') .
-                            ($obj['source_data']['type'] ?? '') .
+        if (! empty($this->hmacSecret) && ! empty($signature)) {
+            $concatenated = ($obj['amount_cents'] ?? '').
+                            ($obj['created_at'] ?? '').
+                            ($obj['currency'] ?? '').
+                            ($obj['error_occured'] ?? '').
+                            ($obj['has_parent_transaction'] ?? '').
+                            ($obj['id'] ?? '').
+                            ($obj['integration_id'] ?? '').
+                            ($obj['is_3d_secure'] ?? '').
+                            ($obj['is_auth'] ?? '').
+                            ($obj['is_capture'] ?? '').
+                            ($obj['is_refunded'] ?? '').
+                            ($obj['is_standalone_payment'] ?? '').
+                            ($obj['is_voided'] ?? '').
+                            ($obj['order']['id'] ?? '').
+                            ($obj['owner'] ?? '').
+                            ($obj['pending'] ?? '').
+                            ($obj['source_data']['pan'] ?? '').
+                            ($obj['source_data']['sub_type'] ?? '').
+                            ($obj['source_data']['type'] ?? '').
                             ($obj['success'] ?? '');
 
             $computedHmac = hash_hmac('sha512', $concatenated, $this->hmacSecret);
@@ -151,7 +154,7 @@ class PaymobService implements PaymentGateway
 
         return [
             'verified' => $verified && $success,
-            'payment_id' => (string)$orderId,
+            'payment_id' => (string) $orderId,
             'status' => ($verified && $success) ? 'paid' : 'failed',
             'raw' => $payload,
         ];

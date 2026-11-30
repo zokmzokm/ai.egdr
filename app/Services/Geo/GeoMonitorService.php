@@ -5,7 +5,6 @@ namespace App\Services\Geo;
 use App\Models\Prompt;
 use App\Models\PromptRun;
 use App\Services\Ai\AiService;
-use App\Services\Ai\GeminiAiProvider;
 use Exception;
 
 class GeoMonitorService
@@ -39,8 +38,8 @@ class GeoMonitorService
                 $inspection = $provider->inspectPresence($prompt->question, $targetDomains);
 
                 $runData['answer'] = $inspection['answer'] ?? '';
-                $runData['brand_mentioned'] = (bool)($inspection['brand_mentioned'] ?? false);
-                $runData['url_cited'] = (bool)($inspection['url_cited'] ?? false);
+                $runData['brand_mentioned'] = (bool) ($inspection['brand_mentioned'] ?? false);
+                $runData['url_cited'] = (bool) ($inspection['url_cited'] ?? false);
                 $runData['citation_url'] = $inspection['citation_url'] ?? null;
                 $runData['competitors'] = $inspection['competitors'] ?? [];
             } catch (Exception $e) {
@@ -55,8 +54,8 @@ class GeoMonitorService
             $runs[] = $promptRun;
 
             // Trigger closed-loop fix if not cited
-            if (!$promptRun->url_cited) {
-                $closedLoop = new GeoClosedLoopService();
+            if (! $promptRun->url_cited) {
+                $closedLoop = new GeoClosedLoopService;
                 $closedLoop->detectAndCreateFix($promptRun);
             }
         }

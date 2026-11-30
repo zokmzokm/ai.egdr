@@ -12,11 +12,15 @@ use Livewire\Component;
 class GeoDashboard extends Component
 {
     public int $projectId;
+
     public string $newQuestion = '';
+
     public string $frequency = 'daily';
 
     public ?int $runningPromptId = null;
+
     public ?int $publishingFixId = null;
+
     public ?int $retestingFixId = null;
 
     public function mount(int $project)
@@ -43,7 +47,7 @@ class GeoDashboard extends Component
         $this->reset('newQuestion');
 
         // Immediately trigger first monitor run
-        $monitor = new GeoMonitorService();
+        $monitor = new GeoMonitorService;
         $monitor->runPrompt($prompt);
 
         session()->flash('success', 'تمت إضافة سؤال الرصد وتشغيل أول فحص ذكي بنجاح!');
@@ -54,7 +58,7 @@ class GeoDashboard extends Component
         $this->runningPromptId = $promptId;
         $prompt = Prompt::where('id', $promptId)->where('project_id', $this->projectId)->firstOrFail();
 
-        $monitor = new GeoMonitorService();
+        $monitor = new GeoMonitorService;
         $monitor->runPrompt($prompt);
 
         $this->runningPromptId = null;
@@ -66,7 +70,7 @@ class GeoDashboard extends Component
         $this->publishingFixId = $fixId;
         $fix = GeoFix::with(['article', 'project'])->where('id', $fixId)->firstOrFail();
 
-        $closedLoop = new GeoClosedLoopService();
+        $closedLoop = new GeoClosedLoopService;
         $closedLoop->publishFix($fix);
 
         $this->publishingFixId = null;
@@ -78,7 +82,7 @@ class GeoDashboard extends Component
         $this->retestingFixId = $fixId;
         $fix = GeoFix::with(['promptRun.prompt', 'project'])->where('id', $fixId)->firstOrFail();
 
-        $closedLoop = new GeoClosedLoopService();
+        $closedLoop = new GeoClosedLoopService;
         $res = $closedLoop->retestFix($fix);
 
         $this->retestingFixId = null;

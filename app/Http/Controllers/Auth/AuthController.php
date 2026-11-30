@@ -17,6 +17,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
+
         return view('auth.login');
     }
 
@@ -49,6 +50,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
+
         return view('auth.register');
     }
 
@@ -61,7 +63,7 @@ class AuthController extends Controller
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
-        $initialCredits = (int)Setting::get('initial_free_credits', 10);
+        $initialCredits = (int) Setting::get('initial_free_credits', 10);
 
         $user = User::create([
             'name' => $request->name,

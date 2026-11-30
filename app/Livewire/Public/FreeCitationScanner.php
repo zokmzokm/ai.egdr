@@ -10,9 +10,13 @@ use Livewire\Component;
 class FreeCitationScanner extends Component
 {
     public string $domain = '';
+
     public string $question = '';
+
     public bool $isScanning = false;
+
     public ?array $scanResult = null;
+
     public ?string $errorMessage = null;
 
     protected $rules = [
@@ -28,12 +32,13 @@ class FreeCitationScanner extends Component
 
         // Rate limit: 3 scans per IP per day
         $ip = request()->ip() ?: '127.0.0.1';
-        $key = 'free-scanner:' . $ip;
+        $key = 'free-scanner:'.$ip;
 
         if (RateLimiter::tooManyAttempts($key, 3)) {
             $seconds = RateLimiter::availableIn($key);
             $hours = ceil($seconds / 3600);
             $this->errorMessage = "لقد استنفدت الحد المجاني لهذا اليوم (3 فحوصات). يمكنك إعادة المحاولة بعد {$hours} ساعة أو إنشاء حساب للرصد اللامحدود.";
+
             return;
         }
 

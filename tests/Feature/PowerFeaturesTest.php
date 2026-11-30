@@ -97,7 +97,7 @@ class PowerFeaturesTest extends TestCase
         $payment = Payment::where('user_id', $user->id)->first();
 
         // 2. Admin approves payment
-        $insta = new InstaPayService();
+        $insta = new InstaPayService;
         $approved = $insta->approvePayment($payment);
 
         $this->assertTrue($approved);
@@ -127,7 +127,7 @@ class PowerFeaturesTest extends TestCase
                 'amount_cents' => 9900,
                 'success' => true,
                 'order' => ['id' => 888],
-            ]
+            ],
         ];
 
         $verification = $paymob->verifyWebhook($payload, null);

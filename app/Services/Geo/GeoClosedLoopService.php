@@ -24,15 +24,15 @@ class GeoClosedLoopService
         $article = Article::where('project_id', $project->id)
             ->where(function ($q) use ($prompt) {
                 $q->where('title', 'like', "%{$prompt->question}%")
-                  ->orWhere('content', 'like', "%{$prompt->question}%");
+                    ->orWhere('content', 'like', "%{$prompt->question}%");
             })
             ->first();
 
-        if (!$article) {
+        if (! $article) {
             $article = Article::create([
                 'user_id' => $project->user_id,
                 'project_id' => $project->id,
-                'title' => 'إجابة شاملة: ' . $prompt->question,
+                'title' => 'إجابة شاملة: '.$prompt->question,
                 'slug' => Str::slug($prompt->question, '-', null),
                 'content' => "<p>مقال يستهدف الإجابة المباشرة على استفسار: {$prompt->question}</p>",
                 'content_html' => "<p>مقال يستهدف الإجابة المباشرة على استفسار: {$prompt->question}</p>",
@@ -41,8 +41,8 @@ class GeoClosedLoopService
         }
 
         // 2. Generate the Direct-Answer Snippet & FAQ
-        $competitorList = !empty($run->competitors)
-            ? 'المنافسون المستشهد بهم حالياً: ' . implode(', ', array_column($run->competitors, 'url'))
+        $competitorList = ! empty($run->competitors)
+            ? 'المنافسون المستشهد بهم حالياً: '.implode(', ', array_column($run->competitors, 'url'))
             : '';
 
         $promptInstruction = "أنت خبير هندسة الاستشهاد بالذكاء الاصطناعي (GEO Citation Engineer).
@@ -96,19 +96,21 @@ class GeoClosedLoopService
         $article = $fix->article;
         $project = $fix->project;
 
-        if (!$article || !$project) return false;
+        if (! $article || ! $project) {
+            return false;
+        }
 
-        $injectedHtml = "\n\n<!-- Eyes GEO Direct Answer Block -->\n" .
-                        ($fix->fix_content['direct_answer_html'] ?? '') .
+        $injectedHtml = "\n\n<!-- Eyes GEO Direct Answer Block -->\n".
+                        ($fix->fix_content['direct_answer_html'] ?? '').
                         "\n<!-- End GEO Block -->\n\n";
 
-        $article->content_html = $injectedHtml . $article->content_html;
-        $article->content = $injectedHtml . $article->content;
+        $article->content_html = $injectedHtml.$article->content_html;
+        $article->content = $injectedHtml.$article->content;
         $article->save();
 
         if ($project->wp_url) {
             try {
-                $publisher = new WordPressPublisherService();
+                $publisher = new WordPressPublisherService;
                 $publisher->publishArticle($project, $article, 'publish');
             } catch (Exception $e) {
                 // Keep local updated if WP fails
@@ -129,9 +131,11 @@ class GeoClosedLoopService
     public function retestFix(GeoFix $fix): array
     {
         $promptRun = $fix->promptRun;
-        if (!$promptRun) return ['success' => false];
+        if (! $promptRun) {
+            return ['success' => false];
+        }
 
-        $monitor = new GeoMonitorService();
+        $monitor = new GeoMonitorService;
         $newRuns = $monitor->runPrompt($promptRun->prompt, $promptRun->engine);
         $latest = end($newRuns);
 

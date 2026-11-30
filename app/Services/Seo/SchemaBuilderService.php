@@ -15,11 +15,11 @@ class SchemaBuilderService
         // 1. Organization / Publisher
         $publisher = [
             '@type' => 'Organization',
-            '@id' => ($data['site_url'] ?? '') . '/#organization',
+            '@id' => ($data['site_url'] ?? '').'/#organization',
             'name' => $data['site_name'] ?? 'Eyes Platform',
             'url' => $data['site_url'] ?? '',
         ];
-        if (!empty($data['logo_url'])) {
+        if (! empty($data['logo_url'])) {
             $publisher['logo'] = [
                 '@type' => 'ImageObject',
                 'url' => $data['logo_url'],
@@ -30,10 +30,10 @@ class SchemaBuilderService
         // 2. Author (Person)
         $author = [
             '@type' => 'Person',
-            '@id' => ($data['site_url'] ?? '') . '/#author',
+            '@id' => ($data['site_url'] ?? '').'/#author',
             'name' => $data['author_name'] ?? ($data['site_name'] ?? 'محرر خبير'),
         ];
-        if (!empty($data['author_url'])) {
+        if (! empty($data['author_url'])) {
             $author['url'] = $data['author_url'];
         }
         $graph[] = $author;
@@ -41,7 +41,7 @@ class SchemaBuilderService
         // 3. Article Object
         $article = [
             '@type' => 'Article',
-            '@id' => ($data['url'] ?? '') . '/#article',
+            '@id' => ($data['url'] ?? '').'/#article',
             'isPartOf' => [
                 '@type' => 'WebPage',
                 '@id' => $data['url'] ?? '',
@@ -54,28 +54,28 @@ class SchemaBuilderService
             'mainEntityOfPage' => $data['url'] ?? '',
             'datePublished' => $data['published_at'] ?? now()->toIso8601String(),
             'dateModified' => $data['modified_at'] ?? now()->toIso8601String(),
-            'author' => ['@id' => ($data['site_url'] ?? '') . '/#author'],
-            'publisher' => ['@id' => ($data['site_url'] ?? '') . '/#organization'],
+            'author' => ['@id' => ($data['site_url'] ?? '').'/#author'],
+            'publisher' => ['@id' => ($data['site_url'] ?? '').'/#organization'],
         ];
 
-        if (!empty($data['image_url'])) {
+        if (! empty($data['image_url'])) {
             $article['image'] = [
                 '@type' => 'ImageObject',
                 'url' => $data['image_url'],
             ];
         }
 
-        if (!empty($data['keywords'])) {
+        if (! empty($data['keywords'])) {
             $article['keywords'] = is_array($data['keywords']) ? implode(', ', $data['keywords']) : $data['keywords'];
         }
 
         $graph[] = $article;
 
         // 4. FAQPage (Essential for Google snippet & ChatGPT/Perplexity direct citation)
-        if (!empty($data['faqs']) && is_array($data['faqs'])) {
+        if (! empty($data['faqs']) && is_array($data['faqs'])) {
             $faqEntities = [];
             foreach ($data['faqs'] as $faq) {
-                if (!empty($faq['question']) && !empty($faq['answer'])) {
+                if (! empty($faq['question']) && ! empty($faq['answer'])) {
                     $faqEntities[] = [
                         '@type' => 'Question',
                         'name' => trim(strip_tags($faq['question'])),
@@ -87,10 +87,10 @@ class SchemaBuilderService
                 }
             }
 
-            if (!empty($faqEntities)) {
+            if (! empty($faqEntities)) {
                 $graph[] = [
                     '@type' => 'FAQPage',
-                    '@id' => ($data['url'] ?? '') . '/#faq',
+                    '@id' => ($data['url'] ?? '').'/#faq',
                     'mainEntity' => $faqEntities,
                 ];
             }

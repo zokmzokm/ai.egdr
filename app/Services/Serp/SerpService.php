@@ -4,8 +4,6 @@ namespace App\Services\Serp;
 
 use App\Contracts\SerpProvider;
 use App\Models\Gateway;
-use App\Models\Keyword;
-use App\Models\SerpResult;
 use App\Models\SerpSnapshot;
 use App\Services\Seo\ArabicTextService;
 use Illuminate\Support\Facades\Http;
@@ -14,6 +12,7 @@ use RuntimeException;
 class SerpService implements SerpProvider
 {
     protected ?string $login;
+
     protected ?string $password;
 
     public function __construct(?array $credentials = null)
@@ -37,13 +36,13 @@ class SerpService implements SerpProvider
         // 1. Check for recent snapshot within 24 hours
         $cachedSnapshot = SerpSnapshot::whereHas('keyword', function ($q) use ($keyword, $locationCode, $languageCode) {
             $q->where('keyword', $keyword)
-              ->where('location_code', $locationCode)
-              ->where('language_code', $languageCode);
+                ->where('location_code', $locationCode)
+                ->where('language_code', $languageCode);
         })
-        ->where('fetched_at', '>=', now()->subHours(24))
-        ->latest('fetched_at')
-        ->with('results')
-        ->first();
+            ->where('fetched_at', '>=', now()->subHours(24))
+            ->latest('fetched_at')
+            ->with('results')
+            ->first();
 
         if ($cachedSnapshot) {
             return [
@@ -67,15 +66,15 @@ class SerpService implements SerpProvider
                 'location_code' => $locationCode,
                 'language_code' => $languageCode,
                 'depth' => 10,
-            ]
+            ],
         ];
 
         $response = Http::withBasicAuth($this->login, $this->password)
             ->timeout(60)
             ->post($url, $postData);
 
-        if (!$response->successful()) {
-            throw new RuntimeException('DataForSEO API Error: ' . $response->body());
+        if (! $response->successful()) {
+            throw new RuntimeException('DataForSEO API Error: '.$response->body());
         }
 
         $data = $response->json();
@@ -89,6 +88,7 @@ class SerpService implements SerpProvider
             $type = $item['type'] ?? '';
             if ($type === 'ai_overview') {
                 $aiOverview = $item;
+
                 continue;
             }
 
@@ -108,7 +108,9 @@ class SerpService implements SerpProvider
                     'word_count' => 0,
                 ];
 
-                if ($position > 10) break;
+                if ($position > 10) {
+                    break;
+                }
             }
         }
 
@@ -131,7 +133,7 @@ class SerpService implements SerpProvider
         foreach ($serp['results'] ?? [] as $res) {
             $resDomain = strtolower($res['domain'] ?? '');
             if ($resDomain === $targetDomain || str_contains($res['url'] ?? '', $targetUrl)) {
-                return (int)$res['position'];
+                return (int) $res['position'];
             }
         }
 
@@ -156,7 +158,7 @@ class SerpService implements SerpProvider
                 'headings' => [
                     'h1' => ["كل ما يخص {$keyword}"],
                     'h2' => ["ما هي أهم فوائد {$keyword}؟", "كيف تبدأ مع {$keyword}؟"],
-                    'h3' => ["نصائح وتجارب عملية"],
+                    'h3' => ['نصائح وتجارب عملية'],
                 ],
                 'terms' => [
                     $keyword => 8,
@@ -164,7 +166,7 @@ class SerpService implements SerpProvider
                     'نصائح طبية' => 4,
                 ],
                 'faq' => [
-                    ['question' => "هل {$keyword} آمن؟", 'answer' => 'نعم، يعتبر آمناً وفعالاً عند اتباع الإرشادات.']
+                    ['question' => "هل {$keyword} آمن؟", 'answer' => 'نعم، يعتبر آمناً وفعالاً عند اتباع الإرشادات.'],
                 ],
                 'word_count' => 850 + ($i * 70),
             ];

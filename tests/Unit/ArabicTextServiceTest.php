@@ -10,17 +10,17 @@ class ArabicTextServiceTest extends TestCase
 {
     public function test_normalizes_arabic_text_properly(): void
     {
-        $raw = "أَفْضَلُ عِيَادَةِ تَخْسِيسٍ فِي مِصْرَ كَـــــاتِبٌ";
+        $raw = 'أَفْضَلُ عِيَادَةِ تَخْسِيسٍ فِي مِصْرَ كَـــــاتِبٌ';
         $normalized = ArabicTextService::normalize($raw);
 
         // Should strip tashkeel, normalize alef, tatweel, etc.
-        $this->assertEquals("افضل عياده تخسيس في مصر كاتب", $normalized);
+        $this->assertEquals('افضل عياده تخسيس في مصر كاتب', $normalized);
     }
 
     public function test_calculates_keyword_density(): void
     {
-        $content = "تعتبر هذه العيادة أفضل عيادة تخسيس في مصر. إذا كنت تبحث عن أفضل عيادة تخسيس فنحن هنا.";
-        $result = ArabicTextService::calculateDensity($content, "أفضل عيادة تخسيس");
+        $content = 'تعتبر هذه العيادة أفضل عيادة تخسيس في مصر. إذا كنت تبحث عن أفضل عيادة تخسيس فنحن هنا.';
+        $result = ArabicTextService::calculateDensity($content, 'أفضل عيادة تخسيس');
 
         $this->assertEquals(2, $result['count']);
         $this->assertGreaterThan(0, $result['density']);
@@ -28,7 +28,7 @@ class ArabicTextServiceTest extends TestCase
 
     public function test_geo_readiness_audit(): void
     {
-        $html = "
+        $html = '
             <p>أفضل عيادة تخسيس في القاهرة تقدم برامج تغذية علاجية متكاملة تساعدك على خسارة الوزن بأمان وبأحدث الأجهزة وبمتابعة طبية دقيقة.</p>
             <h2>ما هي معايير اختيار أفضل عيادة تخسيس؟</h2>
             <p>تعتمد على كفاءة الفريق الطبي والنتائج الموثقة لأكثر من 500 مريض.</p>
@@ -37,9 +37,9 @@ class ArabicTextServiceTest extends TestCase
                 <li>فحص قياس مكونات الجسم InBody</li>
                 <li>تحاليل الغدة وصورة الدم الكاملة</li>
             </ul>
-        ";
+        ';
 
-        $audit = ArabicTextService::auditGeoReadiness($html, "دليلك لاختيار أفضل عيادة تخسيس في مصر", "أفضل عيادة تخسيس");
+        $audit = ArabicTextService::auditGeoReadiness($html, 'دليلك لاختيار أفضل عيادة تخسيس في مصر', 'أفضل عيادة تخسيس');
 
         $this->assertGreaterThanOrEqual(60, $audit['total_score']);
         $this->assertTrue($audit['checks']['keyword_in_title']['passed']);

@@ -60,6 +60,7 @@ class User extends Authenticatable
         }
 
         $this->decrement('ai_credits_balance', $amount);
+
         return true;
     }
 }
