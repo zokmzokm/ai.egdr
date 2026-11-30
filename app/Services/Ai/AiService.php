@@ -28,6 +28,15 @@ class AiService
             $credentials = $gateway->credentials ?? [];
             $settings = $gateway->settings ?? [];
 
+            // If database credentials have empty key, fallback to config/env
+            if (empty($credentials['api_key'])) {
+                if ($gateway->driver === 'gemini') {
+                    $credentials['api_key'] = config('services.gemini.key') ?: env('GEMINI_API_KEY');
+                } elseif ($gateway->driver === 'openai') {
+                    $credentials['api_key'] = config('services.openai.key') ?: env('OPENAI_API_KEY');
+                }
+            }
+
             return match ($gateway->driver) {
                 'gemini' => new GeminiAiProvider($credentials, $settings),
                 'deepseek' => new OpenAiProvider($credentials, array_merge($settings, [
@@ -39,13 +48,15 @@ class AiService
             };
         }
 
-        // Fallback to environment configuration
-        if (env('GEMINI_API_KEY')) {
-            return new GeminiAiProvider(['api_key' => env('GEMINI_API_KEY')]);
+        // Fallback to configuration or environment
+        $geminiKey = config('services.gemini.key') ?: env('GEMINI_API_KEY');
+        if ($geminiKey) {
+            return new GeminiAiProvider(['api_key' => $geminiKey]);
         }
 
-        if (env('OPENAI_API_KEY')) {
-            return new OpenAiProvider(['api_key' => env('OPENAI_API_KEY')]);
+        $openaiKey = config('services.openai.key') ?: env('OPENAI_API_KEY');
+        if ($openaiKey) {
+            return new OpenAiProvider(['api_key' => $openaiKey]);
         }
 
         throw new RuntimeException('No active AI Gateway is configured in system. Please configure one from the Admin Panel.');

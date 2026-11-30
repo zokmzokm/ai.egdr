@@ -18,8 +18,12 @@ class GeminiAiProvider implements AiProvider
 
     public function __construct(array $credentials = [], array $settings = [])
     {
-        $this->apiKey = $credentials['api_key'] ?? config('services.gemini.key', env('GEMINI_API_KEY', ''));
-        $this->model = $settings['model'] ?? 'gemini-3.1-flash-lite';
+        $this->apiKey = !empty($credentials['api_key'])
+            ? $credentials['api_key']
+            : (config('services.gemini.key') ?: env('GEMINI_API_KEY', ''));
+        $this->model = !empty($settings['model'])
+            ? $settings['model']
+            : (config('services.gemini.model') ?: env('GEMINI_MODEL', 'gemini-3.1-flash-lite'));
         $this->costPerMillionInput = (float) ($settings['cost_input_per_m'] ?? 0.075);
         $this->costPerMillionOutput = (float) ($settings['cost_output_per_m'] ?? 0.30);
     }
@@ -31,7 +35,10 @@ class GeminiAiProvider implements AiProvider
         }
 
         $model = $options['model'] ?? $this->model;
-        $candidateModels = array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']);
+        if (str_contains($model, '1.5')) {
+            $model = 'gemini-3.1-flash-lite';
+        }
+        $candidateModels = array_values(array_filter(array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest']), fn($m) => !str_contains($m, '1.5')));
 
         $payload = [
             'contents' => [
@@ -61,7 +68,7 @@ class GeminiAiProvider implements AiProvider
 
         foreach ($candidateModels as $cm) {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-            $response = Http::timeout(30)->post($url, $payload);
+            $response = Http::withoutVerifying()->timeout(30)->post($url, $payload);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -103,7 +110,10 @@ class GeminiAiProvider implements AiProvider
         }
 
         $model = $options['model'] ?? $this->model;
-        $candidateModels = array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']);
+        if (str_contains($model, '1.5')) {
+            $model = 'gemini-3.1-flash-lite';
+        }
+        $candidateModels = array_values(array_filter(array_unique([$model, 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest']), fn($m) => !str_contains($m, '1.5')));
 
         // First attempt with googleSearch tool
         $payloadWithTool = [
@@ -123,14 +133,16 @@ class GeminiAiProvider implements AiProvider
 
         $data = null;
 
+        $lastError = null;
         foreach ($candidateModels as $cm) {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-            $response = Http::timeout(30)->post($url, $payloadWithTool);
+            $response = Http::withoutVerifying()->timeout(30)->post($url, $payloadWithTool);
 
             if ($response->successful()) {
                 $data = $response->json();
                 break;
             }
+            $lastError = "Model {$cm} with tool failed: HTTP " . $response->status() . " -> " . $response->body();
         }
 
         // If tools returned 429 quota or 400 not supported, fallback to asking Gemini directly to research and cite web sources
@@ -148,17 +160,18 @@ class GeminiAiProvider implements AiProvider
 
             foreach ($candidateModels as $cm) {
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-                $response = Http::timeout(30)->post($url, $payloadDirect);
+                $response = Http::withoutVerifying()->timeout(30)->post($url, $payloadDirect);
 
                 if ($response->successful()) {
                     $data = $response->json();
                     break;
                 }
+                $lastError = "Model {$cm} direct failed: HTTP " . $response->status() . " -> " . $response->body();
             }
         }
 
         if (! $data) {
-            throw new RuntimeException('فشل استعلام الذكاء الاصطناعي.');
+            throw new RuntimeException("فشل استعلام الذكاء الاصطناعي: {$lastError}");
         }
 
         $answer = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
