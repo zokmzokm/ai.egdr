@@ -50,4 +50,9 @@ class Article extends Model
     {
         return $this->belongsTo(Keyword::class);
     }
+
+    public function versions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ArticleVersion::class)->latest();
+    }
 }

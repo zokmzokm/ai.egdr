@@ -1,0 +1,277 @@
+<?php
+
+namespace App\Livewire\Articles;
+
+use App\Models\Article;
+use App\Models\ArticleVersion;
+use App\Models\Keyword;
+use App\Models\Project;
+use App\Models\SerpSnapshot;
+use App\Services\Ai\AiService;
+use App\Services\Seo\ArabicTextService;
+use App\Services\Seo\SchemaBuilderService;
+use App\Services\WordPress\WordPressPublisherService;
+use Exception;
+use Illuminate\Support\Str;
+use Livewire\Component;
+
+class ArticleEditor extends Component
+{
+    public ?int $articleId = null;
+    public int $projectId;
+    public ?int $keywordId = null;
+
+    public string $title = '';
+    public string $slug = '';
+    public string $content = '';
+    public string $targetKeyword = '';
+
+    // Score & Diagnostics
+    public int $score = 0;
+    public array $scoreBreakdown = [];
+    public array $competitorTerms = [];
+    public array $coveredTerms = [];
+    public array $missingTerms = [];
+
+    // Generation / Loading state
+    public bool $isGenerating = false;
+    public bool $isPublishing = false;
+    public ?string $publishedUrl = null;
+
+    public function mount(?int $articleId = null, ?int $projectId = null, ?int $keywordId = null)
+    {
+        if ($articleId) {
+            $article = Article::with(['project', 'keyword'])->where('user_id', auth()->id())->findOrFail($articleId);
+            $this->articleId = $article->id;
+            $this->projectId = $article->project_id;
+            $this->keywordId = $article->keyword_id;
+            $this->title = $article->title;
+            $this->slug = $article->slug;
+            $this->content = $article->content ?? '';
+            $this->score = $article->score;
+            $this->scoreBreakdown = $article->score_breakdown ?? [];
+            $this->targetKeyword = $article->keyword?->keyword ?? '';
+            $this->publishedUrl = $article->wp_post_id ? ($article->project->wp_url . '/' . $article->slug) : null;
+        } else {
+            $this->projectId = (int)$projectId;
+            $this->keywordId = $keywordId ? (int)$keywordId : null;
+
+            if ($this->keywordId) {
+                $kw = Keyword::where('id', $this->keywordId)->first();
+                if ($kw) {
+                    $this->targetKeyword = $kw->keyword;
+                    $this->title = 'دليل شامل عن ' . $kw->keyword;
+                    $this->slug = Str::slug($kw->keyword, '-', null);
+                }
+            }
+        }
+
+        $this->loadCompetitorTerms();
+        $this->recalculateScore();
+    }
+
+    public function loadCompetitorTerms()
+    {
+        if (!$this->keywordId) return;
+
+        $snapshot = SerpSnapshot::where('keyword_id', $this->keywordId)
+            ->latest('fetched_at')
+            ->with('results')
+            ->first();
+
+        if ($snapshot) {
+            $allTerms = [];
+            foreach ($snapshot->results as $res) {
+                foreach ($res->terms ?? [] as $term => $count) {
+                    $norm = ArabicTextService::normalize($term);
+                    $allTerms[$norm] = ($allTerms[$norm] ?? 0) + $count;
+                }
+            }
+            arsort($allTerms);
+            $this->competitorTerms = array_slice($allTerms, 0, 20);
+        }
+    }
+
+    public function updatedContent()
+    {
+        $this->recalculateScore();
+    }
+
+    public function updatedTitle()
+    {
+        if (!$this->slug) {
+            $this->slug = Str::slug($this->title, '-', null);
+        }
+        $this->recalculateScore();
+    }
+
+    public function recalculateScore()
+    {
+        $audit = ArabicTextService::auditGeoReadiness($this->content, $this->title, $this->targetKeyword);
+        $this->score = $audit['total_score'];
+        $this->scoreBreakdown = $audit['checks'];
+
+        // Calculate covered vs missing terms
+        $normContent = ArabicTextService::normalize($this->content);
+        $this->coveredTerms = [];
+        $this->missingTerms = [];
+
+        foreach ($this->competitorTerms as $term => $cnt) {
+            if (str_contains($normContent, $term)) {
+                $this->coveredTerms[] = $term;
+            } else {
+                $this->missingTerms[] = $term;
+            }
+        }
+    }
+
+    public function saveArticle()
+    {
+        $this->validate([
+            'title' => 'required|string|max:255',
+            'projectId' => 'required|exists:projects,id',
+        ]);
+
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+
+        $schemaRaw = SchemaBuilderService::buildArticleGraph([
+            'title' => $this->title,
+            'url' => ($project->wp_url ?: 'https://' . $project->domain) . '/' . ($this->slug ?: 'article'),
+            'site_name' => $project->name,
+            'site_url' => $project->domain,
+        ]);
+        $schemaJson = json_decode($schemaRaw, true);
+
+        if ($this->articleId) {
+            $article = Article::where('id', $this->articleId)->where('user_id', auth()->id())->firstOrFail();
+            $article->update([
+                'title' => $this->title,
+                'slug' => $this->slug ?: Str::slug($this->title, '-', null),
+                'content' => $this->content,
+                'content_html' => $this->content,
+                'score' => $this->score,
+                'score_breakdown' => $this->scoreBreakdown,
+                'schema_json' => $schemaJson,
+            ]);
+        } else {
+            $article = Article::create([
+                'user_id' => auth()->id(),
+                'project_id' => $this->projectId,
+                'keyword_id' => $this->keywordId,
+                'title' => $this->title,
+                'slug' => $this->slug ?: Str::slug($this->title, '-', null),
+                'content' => $this->content,
+                'content_html' => $this->content,
+                'status' => 'draft',
+                'score' => $this->score,
+                'score_breakdown' => $this->scoreBreakdown,
+                'schema_json' => $schemaJson,
+            ]);
+            $this->articleId = $article->id;
+        }
+
+        // Save version
+        ArticleVersion::create([
+            'article_id' => $article->id,
+            'content' => $this->content,
+            'score' => $this->score,
+            'created_by' => 'user',
+        ]);
+
+        session()->flash('success', 'تم حفظ المقال والنسخة الاحتياطية بنجاح!');
+    }
+
+    /**
+     * 1-Click AI Generation: writes comprehensive article formatted for Google SEO & AI Citations.
+     */
+    public function generateFullArticle()
+    {
+        $this->validate([
+            'targetKeyword' => 'required|string|min:2',
+            'projectId' => 'required|exists:projects,id',
+        ]);
+
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+
+        $this->isGenerating = true;
+
+        $termsPrompt = !empty($this->competitorTerms)
+            ? 'المصطلحات والكيانات التي يجب تضمينها بشكل طبيعي: ' . implode('، ', array_keys(array_slice($this->competitorTerms, 0, 10)))
+            : '';
+
+        $dialectInstruction = $project->dialect === 'egyptian'
+            ? 'اكتب بلغة عربية فصحى معاصرة مع لمسة ودية يفهمها القارئ المصري بسهولة، بدون تكلف أو ابتذال.'
+            : 'اكتب بلغة عربية فصحى احترافية ومحكمة ومناسبة للجمهور العربي.';
+
+        $systemPrompt = "أنت خبير سيو ومحرر محتوى أول في منصة Eyes.
+هدف المقال: التصدر في محرك بحث جوجل والاستشهاد به في إجابات ChatGPT وPerplexity وClaude.
+قواعد هيكلة المقال الإلزامية:
+1. الفقرة الأولى (Direct Answer Block): ابدأ مباشرة بفقرة إجابة محددة وموجزة بين 40 إلى 60 كلمة تعرّف وتجيب عن الكلمة المفتاحية مباشرة مع ذكرها بوضوح تام، لأن محركات الذكاء الاصطناعي تقتبسها حرفياً.
+2. استخدم عناوين فرعية H2 و H3 بصيغة أسئلة واستفسارات (مثل: ما هو، كيف يتم، ما هي أهم معايير...).
+3. استخدم قوائم نقطية أو رقمية (bullet points) للخطوات والمزايا.
+4. اذكر حقائق وأرقام ونسب دقيقة لتعزيز موثوقية المقال (E-E-A-T).
+5. أضف قسماً للأسئلة الشائعة (FAQ) في نهاية المقال مع إجابات مباشرة ومختصرة.
+6. {$dialectInstruction}
+7. اكتب المقال بصيغة HTML جاهزة (استخدم وسوم <p>, <h2>, <h3>, <ul>, <li>, <strong>). لا تكتب وسوم <html> أو <body> أو ```html.";
+
+        $userPrompt = "اكتب مقالاً متكاملاً وافياً حول الكلمة المفتاحية: \"{$this->targetKeyword}\".
+{$termsPrompt}
+اجعل المقال شاملاً بطول لا يقل عن 800 كلمة ليغطي كافة جوانب الموضوع بدقة.";
+
+        try {
+            $res = AiService::executeGeneration(
+                prompt: $userPrompt,
+                purpose: 'article_generation',
+                user: auth()->user(),
+                options: [
+                    'system_instruction' => $systemPrompt,
+                    'temperature' => 0.6,
+                    'credits_cost' => 1,
+                ]
+            );
+
+            $this->content = trim($res['text']);
+            $this->recalculateScore();
+            $this->saveArticle();
+
+            session()->flash('success', 'تم توليد المقال بنجاح وحساب السكور اللحظي!');
+        } catch (Exception $e) {
+            session()->flash('error', 'فشل التوليد: ' . $e->getMessage());
+        } finally {
+            $this->isGenerating = false;
+        }
+    }
+
+    /**
+     * 1-Click Publishing to WordPress with Schema injection.
+     */
+    public function publishToWordPress()
+    {
+        $this->saveArticle();
+        $this->isPublishing = true;
+
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+        $article = Article::where('id', $this->articleId)->where('user_id', auth()->id())->firstOrFail();
+
+        $publisher = new WordPressPublisherService();
+
+        try {
+            $result = $publisher->publishArticle($project, $article, 'publish');
+            $this->publishedUrl = $result['link'];
+            session()->flash('success', "تم نشر المقال بنجاح على WordPress! الرابط: {$result['link']}");
+        } catch (Exception $e) {
+            session()->flash('error', 'فشل النشر: ' . $e->getMessage());
+        } finally {
+            $this->isPublishing = false;
+        }
+    }
+
+    public function render()
+    {
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+
+        return view('livewire.articles.article-editor', [
+            'project' => $project,
+        ])->layout('layouts.app', ['title' => 'محرر المقال وسكور الصدارة']);
+    }
+}

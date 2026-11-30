@@ -72,6 +72,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', \App\Livewire\Projects\ProjectsManager::class)->name('dashboard');
     Route::get('/projects/create', \App\Livewire\Projects\ProjectsManager::class)->name('projects.create');
+
+    // Article Editor Routes
+    Route::get('/projects/{project}/articles/create', \App\Livewire\Articles\ArticleEditor::class)->name('articles.create');
+    Route::get('/articles/{article}/edit', \App\Livewire\Articles\ArticleEditor::class)->name('articles.edit');
 });
 
 /*

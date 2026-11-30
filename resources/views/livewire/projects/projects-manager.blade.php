@@ -167,11 +167,17 @@
                                             </span>
                                         </div>
 
-                                        <button wire:click="analyzeKeyword({{ $kw->id }})" wire:loading.attr="disabled"
-                                            class="text-xs bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white px-3 py-1.5 rounded-xl border border-indigo-500/30 transition flex items-center gap-1.5">
-                                            <span wire:loading.remove wire:target="analyzeKeyword({{ $kw->id }})">🔍 فحص المنافسين</span>
-                                            <span wire:loading wire:target="analyzeKeyword({{ $kw->id }})">جاري الفحص...</span>
-                                        </button>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('articles.create', ['project' => $selectedProject->id, 'keywordId' => $kw->id]) }}"
+                                                class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl transition shadow-sm">
+                                                ✍️ كتابة مقال
+                                            </a>
+                                            <button wire:click="analyzeKeyword({{ $kw->id }})" wire:loading.attr="disabled"
+                                                class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                                                <span wire:loading.remove wire:target="analyzeKeyword({{ $kw->id }})">🔍 فحص</span>
+                                                <span wire:loading wire:target="analyzeKeyword({{ $kw->id }})">...</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
