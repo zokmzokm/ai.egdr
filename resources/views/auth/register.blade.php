@@ -18,14 +18,15 @@
         <div class="absolute -bottom-32 left-1/3 w-80 h-80 bg-cyan-600/15 rounded-full blur-3xl"></div>
     </div>
 
-    <div class="relative w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-8 shadow-2xl backdrop-blur-xl">
-        <div class="text-center mb-8">
-            <a href="/" class="inline-flex items-center gap-2 mb-4">
+    <div class="relative w-full max-w-xl bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div class="text-center mb-6">
+            <a href="/" class="inline-flex items-center gap-2 mb-3">
                 <span class="text-3xl">👁️</span>
                 <span class="text-2xl font-black tracking-tight text-white">Eyes</span>
+                <span class="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">آيز</span>
             </a>
-            <h1 class="text-xl font-bold text-white mb-1">ابدأ رحلة الصدارة مجاناً</h1>
-            <p class="text-xs text-slate-400">احصل على 10 نقاط ذكاء اصطناعي مجانية فور التسجيل</p>
+            <h1 class="text-xl sm:text-2xl font-black text-white mb-1">ابدأ باختيار مجالك وتصدر محركات الـ AI</h1>
+            <p class="text-xs text-slate-400">احصل على 10 نقاط ذكاء اصطناعي مجانية وخطة مخصصة لمجالك فور التسجيل</p>
         </div>
 
         @if ($errors->any())
@@ -38,39 +39,75 @@
 
         <form action="{{ route('register') }}" method="POST" class="space-y-4">
             @csrf
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">الاسم بالكامل</label>
-                <input type="text" name="name" value="{{ old('name') }}" required autofocus
-                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+
+            <!-- Choose Your Niche Before Subscribing / Registering -->
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-indigo-500/30">
+                <label class="block text-xs font-bold text-indigo-300 mb-2.5">🎯 اختر مجال تخصصك (يحدد قواعد الـ Schema والـ E-E-A-T التلقائية):</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    @php
+                        $availableNiches = $niches ?? \App\Models\Project::NICHES;
+                        $currentNiche = old('niche', $selectedNiche ?? 'general');
+                    @endphp
+                    @foreach ($availableNiches as $key => $n)
+                        <label class="niche-card relative flex flex-col p-2.5 rounded-xl border cursor-pointer transition text-right {{ $currentNiche === $key ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-md' : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200' }}">
+                            <input type="radio" name="niche" value="{{ $key }}" class="sr-only" {{ $currentNiche === $key ? 'checked' : '' }}
+                                   onclick="document.querySelectorAll('.niche-card').forEach(el => { el.classList.remove('bg-indigo-600/25', 'border-indigo-500', 'text-white', 'shadow-md'); el.classList.add('bg-slate-900/80', 'border-slate-800', 'text-slate-400'); }); this.closest('label').classList.add('bg-indigo-600/25', 'border-indigo-500', 'text-white', 'shadow-md'); this.closest('label').classList.remove('bg-slate-900/80', 'border-slate-800', 'text-slate-400');">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="text-base">{{ $n['icon'] }}</span>
+                                <span class="text-xs font-bold leading-tight">{{ $n['name'] }}</span>
+                            </div>
+                            <span class="text-[10px] text-slate-500 leading-tight line-clamp-1">{{ $n['desc'] }}</span>
+                        </label>
+                    @endforeach
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">البريد الإلكتروني</label>
-                <input type="email" name="email" value="{{ old('email') }}" required
-                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">الاسم بالكامل</label>
+                    <input type="text" name="name" value="{{ old('name') }}" required autofocus
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">البريد الإلكتروني</label>
+                    <input type="email" name="email" value="{{ old('email') }}" required
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">رقم الهاتف (اختياري)</label>
-                <input type="text" name="phone" value="{{ old('phone') }}" placeholder="01xxxxxxxxx"
-                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">رقم الهاتف (اختياري)</label>
+                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="01xxxxxxxxx"
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">رابط موقعك (Domain - اختياري)</label>
+                    <input type="text" name="domain" value="{{ old('domain') }}" placeholder="example.com"
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
-                <input type="password" name="password" required
-                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
+                    <input type="password" name="password" required
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">تأكيد كلمة المرور</label>
-                <input type="password" name="password_confirmation" required
-                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">تأكيد كلمة المرور</label>
+                    <input type="password" name="password_confirmation" required
+                        class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                </div>
             </div>
 
             <button type="submit"
-                class="w-full mt-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/30 transition text-sm">
-                إنشاء الحساب وبدء الاستخدام
+                class="w-full mt-4 bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-600/30 transition text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>🚀</span>
+                <span>إنشاء الحساب وبدء التجربة المجانية</span>
             </button>
         </form>
 

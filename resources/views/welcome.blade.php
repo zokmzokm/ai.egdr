@@ -336,8 +336,10 @@
                                     ✍️ فتح المحرر الكامل
                                 </a>
                             @else
-                                <a href="{{ route('register') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl transition">
-                                    🚀 جرّب المحرر الذكي الآن
+                                <a :href="'{{ route('register') }}?niche=' + (activeTab === 'medical' ? 'medical' : (activeTab === 'payment' ? 'ecommerce' : 'tech'))"
+                                   class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5">
+                                    <span>🚀</span>
+                                    <span>اشترك في هذا المجال الآن (10 نقاط هدية)</span>
                                 </a>
                             @endauth
                         </div>
