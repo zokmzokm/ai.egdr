@@ -49,26 +49,31 @@ class ArticleEditor extends Component
 
     public ?string $publishedUrl = null;
 
-    public function mount(?int $articleId = null, ?int $projectId = null, ?int $keywordId = null)
+    public function mount(?int $article = null, ?int $project = null, ?int $keywordId = null, ?int $articleId = null, ?int $projectId = null)
     {
-        if ($articleId) {
-            $article = Article::with(['project', 'keyword'])->where('user_id', auth()->id())->findOrFail($articleId);
-            $this->articleId = $article->id;
-            $this->projectId = $article->project_id;
-            $this->keywordId = $article->keyword_id;
-            $this->title = $article->title;
-            $this->slug = $article->slug;
-            $this->content = $article->content ?? '';
-            $this->score = $article->score;
-            $this->scoreBreakdown = $article->score_breakdown ?? [];
-            $this->targetKeyword = $article->keyword?->keyword ?? '';
-            $this->publishedUrl = $article->wp_post_id ? ($article->project->wp_url.'/'.$article->slug) : null;
+        $resolvedArticleId = $article ?? $articleId;
+        $resolvedProjectId = $project ?? $projectId;
+
+        if ($resolvedArticleId) {
+            $articleModel = Article::with(['project', 'keyword'])->where('user_id', auth()->id())->findOrFail($resolvedArticleId);
+            $this->articleId = $articleModel->id;
+            $this->projectId = $articleModel->project_id;
+            $this->keywordId = $articleModel->keyword_id;
+            $this->title = $articleModel->title;
+            $this->slug = $articleModel->slug;
+            $this->content = $articleModel->content ?? '';
+            $this->score = $articleModel->score;
+            $this->scoreBreakdown = $articleModel->score_breakdown ?? [];
+            $this->targetKeyword = $articleModel->keyword?->keyword ?? '';
+            $this->publishedUrl = $articleModel->wp_post_id ? ($articleModel->project->wp_url.'/'.$articleModel->slug) : null;
         } else {
-            $this->projectId = (int) $projectId;
-            $this->keywordId = $keywordId ? (int) $keywordId : null;
+            $projectModel = Project::where('id', (int) $resolvedProjectId)->where('user_id', auth()->id())->firstOrFail();
+            $this->projectId = $projectModel->id;
+            $resolvedKeywordId = $keywordId ?? (request()->query('keywordId') ? (int) request()->query('keywordId') : null);
+            $this->keywordId = $resolvedKeywordId;
 
             if ($this->keywordId) {
-                $kw = Keyword::where('id', $this->keywordId)->first();
+                $kw = Keyword::where('id', $this->keywordId)->where('project_id', $this->projectId)->first();
                 if ($kw) {
                     $this->targetKeyword = $kw->keyword;
                     $this->title = 'دليل شامل عن '.$kw->keyword;
