@@ -76,27 +76,45 @@
         <!-- Scan Result Report -->
         @if ($scanResult)
             <div class="mt-10 pt-10 border-t border-slate-800 space-y-6 animate-fade-in text-right relative z-10">
-                <div class="p-7 sm:p-8 rounded-3xl border {{ $scanResult['url_cited'] ? 'bg-emerald-500/10 border-emerald-500/30' : ($scanResult['brand_mentioned'] ? 'bg-cyan-500/10 border-cyan-500/30' : 'bg-rose-500/10 border-rose-500/30') }} shadow-xl">
+                <!-- Stage 1: Positives First -->
+                <div class="p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-base sm:text-lg font-black text-emerald-300 flex items-center gap-2">
+                            <span>✅</span>
+                            <span>أولاً: الإيجابيات والفرص المتاحة لنطاقك ({{ $scanResult['domain'] }})</span>
+                        </span>
+                        <a href="{{ route('public.analytics', ['domain' => $scanResult['domain']]) }}"
+                           class="text-xs text-cyan-300 hover:text-white bg-cyan-500/15 px-3 py-1.5 rounded-full border border-cyan-500/30 font-bold transition">
+                            📊 التحليل التقني الكامل ↗
+                        </a>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                        @if ($scanResult['url_cited'])
+                            موقعك مُستشهد به بالفعل كمصدر رسمي برابط مباشر في إجابات الذكاء الاصطناعي، ويمكنك مضاعفة هذه النتيجة عبر توسيع الكلمات المفتاحية.
+                        @elseif ($scanResult['brand_mentioned'])
+                            اسم علامتك التجارية معروف في إجابات الذكاء الاصطناعي لهذا السؤال، وهذا يعني أن تحويل الذكر النصي إلى رابط مباشر سيضاعف زياراتك سريعاً.
+                        @else
+                            السؤال المستهدف عليه طلب بحث واضح، ونطاقك <span class="font-mono font-bold">{{ $scanResult['domain'] }}</span> جاهز لاستقبال ملفات التعريف (llms.txt + Schema) والمنافسة على الإجابة الأولى.
+                        @endif
+                    </p>
+                </div>
+
+                <!-- Stage 2: Negatives / Gaps -->
+                <div class="p-7 sm:p-8 rounded-3xl border {{ $scanResult['url_cited'] ? 'bg-emerald-500/10 border-emerald-500/30' : ($scanResult['brand_mentioned'] ? 'bg-amber-500/10 border-amber-500/30' : 'bg-rose-500/10 border-rose-500/30') }} shadow-xl">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                        <span class="text-lg sm:text-xl font-black flex items-center gap-2.5 {{ $scanResult['url_cited'] ? 'text-emerald-400' : ($scanResult['brand_mentioned'] ? 'text-cyan-400' : 'text-rose-400') }}">
+                        <span class="text-lg sm:text-xl font-black flex items-center gap-2.5 {{ $scanResult['url_cited'] ? 'text-emerald-400' : ($scanResult['brand_mentioned'] ? 'text-amber-300' : 'text-rose-400') }}">
                             @if ($scanResult['url_cited'])
                                 <span>🎉</span>
-                                <span>تهانينا! موقعك مُستشهد به كمصدر رسمي برابط مباشر!</span>
+                                <span>الحالة ممتازة: موقعك مُستشهد به برابط مباشر!</span>
                             @elseif ($scanResult['brand_mentioned'])
                                 <span>⚠️</span>
-                                <span>موقعك مذكور كاسم نصي فقط، ولكن بدون إسناد رابطك كمصدر (No Citation Link)!</span>
+                                <span>ثانياً (السلبية المكتشفة): موقعك مذكور بالاسم فقط بدون رابط مباشر!</span>
                             @else
                                 <span>❌</span>
-                                <span>موقعك غائب تماماً عن إجابات الذكاء الاصطناعي لهذا السؤال!</span>
+                                <span>ثانياً (السلبية المكتشفة): موقعك غائب عن إجابات الذكاء الاصطناعي ومنافسيك يظهرون بدلاً منك!</span>
                             @endif
                         </span>
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('public.analytics', ['domain' => $scanResult['domain']]) }}"
-                               class="text-xs sm:text-sm text-cyan-300 hover:text-white bg-cyan-500/15 hover:bg-cyan-500/30 px-3.5 py-1.5 rounded-full border border-cyan-500/30 font-bold transition">
-                                📊 لوحة التحليلات الكاملة ↗
-                            </a>
-                            <span class="text-xs sm:text-sm text-slate-300 font-mono bg-slate-950 px-3.5 py-1.5 rounded-full border border-slate-800">{{ $scanResult['domain'] }}</span>
-                        </div>
+                        <span class="text-xs sm:text-sm text-slate-300 font-mono bg-slate-950 px-3.5 py-1.5 rounded-full border border-slate-800">{{ $scanResult['domain'] }}</span>
                     </div>
 
                     <div class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800/80 text-sm sm:text-base text-slate-200 leading-relaxed space-y-2 mt-4">
@@ -106,7 +124,7 @@
 
                     @if (!empty($scanResult['competitors']))
                         <div class="mt-5 pt-4 border-t border-slate-800/60 text-sm">
-                            <span class="text-slate-300 block mb-3 font-bold">المنافسون الذين استشهد بهم الذكاء الاصطناعي في الإجابة:</span>
+                            <span class="text-slate-300 block mb-3 font-bold">المنافسون الذين يستحوذون على الإجابة حالياً:</span>
                             <div class="flex flex-wrap gap-2.5">
                                 @foreach ($scanResult['competitors'] as $comp)
                                     <span class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 text-xs sm:text-sm text-indigo-300 font-mono font-semibold">
@@ -118,53 +136,42 @@
                     @endif
                 </div>
 
-                <!-- Call to Action Banner -->
+                <!-- Stage 3: Click to Fix -> Pricing / Action -->
                 @if (!$scanResult['url_cited'])
                     <div class="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-indigo-950/90 via-slate-900 to-slate-950 border border-indigo-500/50 text-center space-y-5 shadow-2xl">
                         <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-500/10 text-amber-300 text-xs sm:text-sm font-bold border border-amber-500/20">
-                            ⚡ سد الفجوة والتصدر الفوري
+                            🔧 الحل الجاهز لإصلاح السلبية
                         </div>
-                        <h4 class="text-xl sm:text-2xl font-black text-white">لا تدع منافسيك يستحوذون على عملاء الذكاء الاصطناعي</h4>
+                        <h4 class="text-xl sm:text-2xl font-black text-white">اضغط للإصلاح وتصدّر إجابات الذكاء الاصطناعي الآن</h4>
                         <p class="text-sm sm:text-base text-slate-200 max-w-xl mx-auto leading-relaxed">
-                            تتيح لك منصة **Eyes** توليد كتل الإجابة المباشرة (Direct-Answer Blocks) ونشرها فوراً على ووردبريس مع بيانات Schema المترابطة، ليرتفع موقعك ويكون المصدر الأول المقتبس في ChatGPT وPerplexity.
+                            عند الاشتراك، تحصل فوراً على ملف <code>llms.txt</code>، كود <code>Schema JSON-LD</code> الجاهز لموقعك، ومقالات محسّنة لسد هذه الفجوة ونشرها مباشرة.
                         </p>
 
                         @auth
-                            <!-- Logged-in User Action (Uses their existing balance/subscription) -->
-                            <div class="p-5 rounded-2xl bg-indigo-950/60 border border-indigo-500/30 max-w-xl mx-auto text-center space-y-2.5">
-                                <div class="text-sm sm:text-base text-indigo-200 font-bold flex items-center justify-center gap-2">
-                                    <span>👤 مرحباً بك <strong>{{ auth()->user()->name }}</strong></span>
-                                    <span>•</span>
-                                    <span class="text-amber-300">رصيدك المتاح: <strong>{{ auth()->user()->ai_credits_balance }}</strong> نقطة AI</span>
-                                </div>
-                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                                    أنت مشترك ومسجل بالفعل! يمكنك سد هذه الفجوة فوراً وصياغة المقال المتصدر برصيدك بنقرة زر واحدة.
-                                </p>
-                            </div>
-
                             <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
-                                <button wire:click="fixWithMyCredits" wire:loading.attr="disabled"
-                                        class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-xl shadow-emerald-600/30 active:scale-[0.98] transition-all flex items-center gap-2.5 cursor-pointer">
-                                    <span wire:loading.remove wire:target="fixWithMyCredits">✍️ سد الفجوة واكتب المقال المتصدر برصيدك الآن 🚀</span>
-                                    <span wire:loading wire:target="fixWithMyCredits">جاري تجهيز المحرر الذكي...</span>
-                                </button>
-                                <a href="{{ route('dashboard') }}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm sm:text-base px-6 py-4 rounded-2xl border border-slate-700 transition flex items-center gap-2">
-                                    <span>📊</span>
-                                    <span>الانتقال للوحة التحكم</span>
-                                </a>
+                                @if (auth()->user()->ai_credits_balance > 0)
+                                    <button wire:click="fixWithMyCredits" wire:loading.attr="disabled"
+                                            class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-xl shadow-emerald-600/30 active:scale-[0.98] transition-all flex items-center gap-2.5 cursor-pointer">
+                                        <span wire:loading.remove wire:target="fixWithMyCredits">🔧 اضغط للإصلاح الآن برصيدك ({{ auth()->user()->ai_credits_balance }} نقطة) 🚀</span>
+                                        <span wire:loading wire:target="fixWithMyCredits">جاري تجهيز الحل الفعلي...</span>
+                                    </button>
+                                @else
+                                    <a href="{{ route('pricing', ['domain' => $scanResult['domain']]) }}"
+                                       class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 transition">
+                                        🔧 اضغط للإصلاح — اختر باقة التفعيل ⚡
+                                    </a>
+                                @endif
                             </div>
                         @else
-                            <!-- Guest User Action -->
                             <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
-                                <a href="{{ route('register') }}" class="bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl shadow-lg shadow-indigo-600/30 transition">
-                                    ابدأ مجاناً (10 نقاط AI هدية لسد الفجوة) 🚀
+                                <a href="{{ route('pricing', ['domain' => $scanResult['domain']]) }}"
+                                   class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-black text-sm sm:text-base px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 transition">
+                                    🔧 اضغط للإصلاح — عرض الباقات والبدء الفوري 🚀
                                 </a>
-                                <a href="{{ route('login') }}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl border border-slate-700 transition">
-                                    تسجيل الدخول لحسابك
+                                <a href="{{ route('register', ['domain' => $scanResult['domain']]) }}"
+                                   class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm sm:text-base px-6 py-4 rounded-2xl border border-slate-700 transition">
+                                    إنشاء حساب مجاني (10 نقاط)
                                 </a>
-                                <button wire:click="openPaywall" class="text-sm text-indigo-400 hover:underline px-3 py-2 cursor-pointer font-bold">
-                                    أو استعراض باقات الاشتراك
-                                </button>
                             </div>
                         @endauth
                     </div>
