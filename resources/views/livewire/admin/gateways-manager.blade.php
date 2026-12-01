@@ -196,6 +196,7 @@
                                 <option value="deepseek">DeepSeek (OpenAI Compatible)</option>
                                 <option value="openai">OpenAI (ChatGPT)</option>
                             @elseif ($type === 'serp')
+                                <option value="serper">Serper.dev (Google Search & AI Overviews)</option>
                                 <option value="dataforseo">DataForSEO (Google Organic & AI Overviews)</option>
                                 <option value="serpapi">SerpAPI</option>
                             @elseif ($type === 'payment')

@@ -174,6 +174,11 @@
                                 <span>📡</span>
                                 <span>رصد الـ GEO والذكاء الاصطناعي</span>
                             </a>
+                            <a href="{{ route('projects.ranks', ['project' => $selectedProject->id]) }}"
+                                class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-emerald-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>📊</span>
+                                <span>تتبّع الترتيب</span>
+                            </a>
                         </div>
                     </div>
 

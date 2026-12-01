@@ -116,4 +116,9 @@ class Project extends Model
     {
         return $this->hasMany(Article::class);
     }
+
+    public function rankSnapshots(): HasMany
+    {
+        return $this->hasMany(RankSnapshot::class)->latest('checked_at');
+    }
 }

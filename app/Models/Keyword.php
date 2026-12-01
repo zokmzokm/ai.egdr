@@ -44,4 +44,14 @@ class Keyword extends Model
     {
         return $this->hasMany(Article::class);
     }
+
+    public function rankSnapshots(): HasMany
+    {
+        return $this->hasMany(RankSnapshot::class)->latest('checked_at');
+    }
+
+    public function latestRankSnapshot(): HasOne
+    {
+        return $this->hasOne(RankSnapshot::class)->latestOfMany('checked_at');
+    }
 }

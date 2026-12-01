@@ -8,6 +8,7 @@ use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
 use App\Livewire\Projects\ProjectsManager;
+use App\Livewire\Projects\RankTrackerDashboard;
 use App\Livewire\Public\PublicAnalyticsDashboard;
 use App\Models\Project;
 use App\Services\Seo\LlmsTxtGeneratorService;
@@ -108,6 +109,9 @@ Route::middleware('auth')->group(function () {
 
     // GEO Monitoring & Closed Loop Routes
     Route::get('/projects/{project}/geo', GeoDashboard::class)->name('projects.geo');
+
+    // Rank Tracker Route
+    Route::get('/projects/{project}/ranks', RankTrackerDashboard::class)->name('projects.ranks');
 
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {
