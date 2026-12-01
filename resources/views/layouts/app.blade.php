@@ -116,21 +116,6 @@
                             </button>
                         </form>
                     </div>
-                            <div class="text-xs font-bold text-white flex items-center gap-1.5 justify-end">
-                                <span>{{ auth()->user()->name }}</span>
-                                @if (auth()->user()?->is_admin)
-                                    <span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-black">Admin</span>
-                                @endif
-                            </div>
-                            <div class="text-[11px] text-slate-400">{{ auth()->user()->email }}</div>
-                        </div>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" title="تسجيل الخروج" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/60 transition text-xs">
-                                خروج
-                            </button>
-                        </form>
-                    </div>
                 @else
                     <a href="{{ route('login') }}" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl transition">
                         تسجيل الدخول
@@ -164,13 +149,13 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+    <footer class="border-t border-slate-900 py-6 text-center text-sm text-slate-400">
         <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p>© {{ date('Y') }} Eyes — منصة السيو والـ GEO العربية الذكية.</p>
             <div class="flex items-center gap-4">
-                <a href="/health" target="_blank" class="text-emerald-400 hover:underline">حالة النظام</a>
-                <span>•</span>
-                <a href="https://github.com/zokmzokm/ai.egdr" target="_blank" class="hover:text-slate-300">GitHub</a>
+                <a href="{{ route('public.analytics') }}" class="hover:text-white transition">تحليلات الموقع</a>
+                <span class="text-slate-600">•</span>
+                <a href="{{ route('pricing') }}" class="hover:text-white transition">الباقات والأسعار</a>
             </div>
         </div>
     </footer>

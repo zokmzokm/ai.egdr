@@ -906,7 +906,7 @@
         </div>
 
         <!-- Footer -->
-        <footer class="relative z-10 border-t border-slate-900 py-10 bg-slate-950 text-xs text-slate-500">
+        <footer class="relative z-10 border-t border-slate-900 py-10 bg-slate-950 text-sm text-slate-400">
             <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-right">
                 <div>
                     <div class="flex items-center justify-center sm:justify-start gap-2 mb-2">
@@ -918,12 +918,9 @@
                 </div>
 
                 <div class="flex items-center gap-6 text-slate-400">
+                    <a href="{{ route('public.analytics') }}" class="hover:text-white transition">تحليلات الموقع</a>
                     <a href="{{ route('pricing') }}" class="hover:text-white transition">الأسعار والباقات</a>
                     <button type="button" @click="scrollToScanner()" class="hover:text-white transition cursor-pointer">الفاحص المجاني</button>
-                    <a href="/health" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span>حالة النظام</span>
-                    </a>
                     <a href="{{ route('login') }}" class="hover:text-white transition">دخول</a>
                 </div>
 
