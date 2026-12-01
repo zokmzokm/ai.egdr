@@ -33,6 +33,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public function aiCalls(): HasMany
     {
         return $this->hasMany(AiCall::class);
