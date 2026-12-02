@@ -14,18 +14,22 @@ class GeoFix extends Model
         'project_id',
         'prompt_run_id',
         'article_id',
+        'approved_by',
+        'approved_at',
         'status',
         'before',
         'fix_content',
         'after',
         'published_at',
         'retested_at',
+        'publish_error',
     ];
 
     protected $casts = [
         'before' => 'array',
         'fix_content' => 'array',
         'after' => 'array',
+        'approved_at' => 'datetime',
         'published_at' => 'datetime',
         'retested_at' => 'datetime',
     ];

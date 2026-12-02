@@ -21,40 +21,46 @@ class GeoMonitorService
         $runs = [];
 
         foreach ($engines as $eng) {
+            $searchMode = in_array($eng, ['perplexity', 'gemini'], true) ? 'search_grounded' : 'llm_only';
             $runData = [
                 'prompt_id' => $prompt->id,
                 'engine' => $eng,
+                'model' => null,
+                'search_mode' => $searchMode,
+                'data_source' => $searchMode === 'search_grounded' ? 'live_grounded' : 'live_llm',
+                'run_status' => 'completed',
+                'api_cost_usd' => 0,
                 'brand_mentioned' => false,
                 'url_cited' => false,
                 'citation_url' => null,
                 'competitors' => [],
+                'verified_citations' => [],
                 'run_at' => now(),
             ];
 
             try {
                 $provider = AiService::resolveProvider($eng);
-
-                // Run inspectPresence on provider
                 $inspection = $provider->inspectPresence($prompt->question, $targetDomains);
 
-                $runData['answer'] = $inspection['answer'] ?? '';
+                $runData['answer'] = $inspection['answer'] ?? ($inspection['response_text'] ?? '');
                 $runData['brand_mentioned'] = (bool) ($inspection['brand_mentioned'] ?? false);
                 $runData['url_cited'] = (bool) ($inspection['url_cited'] ?? false);
                 $runData['citation_url'] = $inspection['citation_url'] ?? null;
                 $runData['competitors'] = $inspection['competitors'] ?? [];
+                $runData['verified_citations'] = $inspection['citations'] ?? ($runData['citation_url'] ? [$runData['citation_url']] : []);
+                $runData['model'] = $inspection['model'] ?? null;
+                $runData['api_cost_usd'] = (float) ($inspection['cost_usd'] ?? 0);
             } catch (Exception $e) {
-                // If API fails or offline, create synthetic baseline for development/testing
-                $runData['answer'] = "إجابة ذكاء اصطناعي تجريبية حول: {$prompt->question}";
-                $runData['competitors'] = [
-                    ['title' => 'المنافس الأول', 'url' => 'https://competitor.com/page-1'],
-                ];
+                $runData['run_status'] = 'failed';
+                $runData['data_source'] = 'failed';
+                $runData['answer'] = 'تعذر إتمام الفحص: '.$e->getMessage();
             }
 
             $promptRun = PromptRun::create($runData);
             $runs[] = $promptRun;
 
-            // Trigger closed-loop fix if not cited
-            if (! $promptRun->url_cited) {
+            // Only trigger closed-loop fix if run succeeded and site was not cited
+            if ($promptRun->run_status === 'completed' && ! $promptRun->url_cited) {
                 $closedLoop = new GeoClosedLoopService;
                 $closedLoop->detectAndCreateFix($promptRun);
             }

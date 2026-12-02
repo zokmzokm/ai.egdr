@@ -3,8 +3,10 @@
 namespace App\Services\Geo;
 
 use App\Models\Article;
+use App\Models\ArticleVersion;
 use App\Models\GeoFix;
 use App\Models\PromptRun;
+use App\Models\User;
 use App\Services\Ai\AiService;
 use App\Services\WordPress\WordPressPublisherService;
 use Exception;
@@ -38,6 +40,15 @@ class GeoClosedLoopService
                 'content_html' => "<p>مقال يستهدف الإجابة المباشرة على استفسار: {$prompt->question}</p>",
                 'status' => 'draft',
             ]);
+        }
+
+        // Prevent duplicate open fixes for the same project and article
+        $existingOpenFix = GeoFix::where('project_id', $project->id)
+            ->where('article_id', $article->id)
+            ->whereIn('status', ['detected', 'generated'])
+            ->first();
+        if ($existingOpenFix) {
+            return $existingOpenFix;
         }
 
         // 2. Generate the Direct-Answer Snippet & FAQ
@@ -88,10 +99,21 @@ class GeoClosedLoopService
         ]);
     }
 
+    public function approveFix(GeoFix $fix, User $approver): GeoFix
+    {
+        $fix->update([
+            'approved_by' => $approver->id,
+            'approved_at' => now(),
+        ]);
+
+        return $fix->fresh();
+    }
+
     /**
      * Apply fix to article and publish update to WordPress.
+     * Never marks as published if external WordPress publishing fails.
      */
-    public function publishFix(GeoFix $fix): bool
+    public function publishFix(GeoFix $fix, ?User $approver = null): bool
     {
         $article = $fix->article;
         $project = $fix->project;
@@ -100,26 +122,43 @@ class GeoClosedLoopService
             return false;
         }
 
-        $injectedHtml = "\n\n<!-- Eyes GEO Direct Answer Block -->\n".
-                        ($fix->fix_content['direct_answer_html'] ?? '').
-                        "\n<!-- End GEO Block -->\n\n";
+        // Save version snapshot for rollback before modifying content
+        ArticleVersion::create([
+            'article_id' => $article->id,
+            'version_number' => ($article->versions()->max('version_number') ?? 0) + 1,
+            'content' => (string) $article->content,
+            'score' => (int) ($article->score ?? 0),
+        ]);
 
-        $article->content_html = $injectedHtml.$article->content_html;
-        $article->content = $injectedHtml.$article->content;
-        $article->save();
+        if (! str_contains((string) $article->content_html, '<!-- Eyes GEO Direct Answer Block -->')) {
+            $injectedHtml = "\n\n<!-- Eyes GEO Direct Answer Block -->\n".
+                            ($fix->fix_content['direct_answer_html'] ?? '').
+                            "\n<!-- End GEO Block -->\n\n";
+
+            $article->content_html = $injectedHtml.$article->content_html;
+            $article->content = $injectedHtml.$article->content;
+            $article->save();
+        }
 
         if ($project->wp_url) {
             try {
                 $publisher = new WordPressPublisherService;
                 $publisher->publishArticle($project, $article, 'publish');
             } catch (Exception $e) {
-                // Keep local updated if WP fails
+                $fix->update([
+                    'publish_error' => Str::limit($e->getMessage(), 450),
+                ]);
+
+                return false;
             }
         }
 
         $fix->update([
+            'approved_by' => $fix->approved_by ?? $approver?->id,
+            'approved_at' => $fix->approved_at ?? now(),
             'status' => 'published',
             'published_at' => now(),
+            'publish_error' => null,
         ]);
 
         return true;
