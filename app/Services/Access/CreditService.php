@@ -3,6 +3,7 @@
 namespace App\Services\Access;
 
 use App\Models\AiCall;
+use App\Models\CreditTransaction;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -71,9 +72,86 @@ class CreditService
             }
 
             $lockedUser->decrement('ai_credits_balance', $amount);
-            $user->ai_credits_balance = $lockedUser->ai_credits_balance;
+            $newBalance = $lockedUser->fresh()->ai_credits_balance;
+            $user->ai_credits_balance = $newBalance;
+
+            CreditTransaction::create([
+                'user_id' => $lockedUser->id,
+                'type' => 'deduct',
+                'amount' => -$amount,
+                'balance_after' => $newBalance,
+                'feature' => 'ai_generation',
+            ]);
 
             return true;
+        });
+    }
+
+    /**
+     * Atomically reserve credits with idempotency support before executing a billable operation.
+     */
+    public function reserve(User $user, int $amount, string $feature, ?string $idempotencyKey = null, array $metadata = []): ?CreditTransaction
+    {
+        if ($this->entitlements->isOwnerUnlimited($user)) {
+            return null;
+        }
+
+        if ($idempotencyKey) {
+            $existing = CreditTransaction::where('idempotency_key', $idempotencyKey)->first();
+            if ($existing) {
+                return $existing;
+            }
+        }
+
+        return DB::transaction(function () use ($user, $amount, $feature, $idempotencyKey, $metadata) {
+            $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
+            if (! $lockedUser || $lockedUser->ai_credits_balance < $amount) {
+                return null;
+            }
+
+            $lockedUser->decrement('ai_credits_balance', $amount);
+            $newBalance = $lockedUser->fresh()->ai_credits_balance;
+            $user->ai_credits_balance = $newBalance;
+
+            return CreditTransaction::create([
+                'user_id' => $lockedUser->id,
+                'type' => 'reserve',
+                'amount' => -$amount,
+                'balance_after' => $newBalance,
+                'feature' => $feature,
+                'idempotency_key' => $idempotencyKey,
+                'metadata' => $metadata,
+            ]);
+        });
+    }
+
+    /**
+     * Refund previously reserved credits on failed execution.
+     */
+    public function refund(User $user, int $amount, string $feature, ?string $referenceId = null): void
+    {
+        if ($this->entitlements->isOwnerUnlimited($user) || $amount <= 0) {
+            return;
+        }
+
+        DB::transaction(function () use ($user, $amount, $feature, $referenceId) {
+            $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
+            if (! $lockedUser) {
+                return;
+            }
+
+            $lockedUser->increment('ai_credits_balance', $amount);
+            $newBalance = $lockedUser->fresh()->ai_credits_balance;
+            $user->ai_credits_balance = $newBalance;
+
+            CreditTransaction::create([
+                'user_id' => $lockedUser->id,
+                'type' => 'refund',
+                'amount' => $amount,
+                'balance_after' => $newBalance,
+                'feature' => $feature,
+                'reference_id' => $referenceId,
+            ]);
         });
     }
 

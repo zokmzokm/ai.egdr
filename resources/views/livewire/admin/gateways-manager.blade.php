@@ -193,8 +193,11 @@
                             class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                             @if ($type === 'ai')
                                 <option value="gemini">Google Gemini</option>
-                                <option value="deepseek">DeepSeek (OpenAI Compatible)</option>
                                 <option value="openai">OpenAI (ChatGPT)</option>
+                                <option value="claude">Anthropic Claude</option>
+                                <option value="perplexity">Perplexity AI (Search Grounded)</option>
+                                <option value="deepseek">DeepSeek (OpenAI Compatible)</option>
+                                <option value="openai_compatible">Custom OpenAI-Compatible</option>
                             @elseif ($type === 'serp')
                                 <option value="serper">Serper.dev (Google Search & AI Overviews)</option>
                                 <option value="dataforseo">DataForSEO (Google Organic & AI Overviews)</option>
