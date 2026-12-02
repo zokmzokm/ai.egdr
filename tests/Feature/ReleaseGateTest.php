@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Admin\OwnerTestingLab;
+use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Public\FreeCitationScanner;
 use App\Models\AiCall;
 use App\Models\Gateway;
@@ -292,5 +293,34 @@ class ReleaseGateTest extends TestCase
 
         $latest = Payment::latest('id')->first();
         $this->assertSame('local_simulation', $latest->meta['simulation_type'] ?? null);
+    }
+
+    public function test_cr03_commercial_payments_remain_disabled_in_production_across_all_paths(): void
+    {
+        Plan::seedDefaultPlans();
+        $plan = Plan::where('slug', 'pro')->firstOrFail();
+        $user = User::factory()->create(['is_admin' => false, 'ai_credits_balance' => 10]);
+
+        $originalEnv = app()->environment();
+        app()->detectEnvironment(fn () => 'production');
+
+        try {
+            Livewire::actingAs($user)
+                ->test(PricingPlans::class)
+                ->set('selectedPlanId', $plan->id)
+                ->set('paymentMethod', 'fawaterak')
+                ->call('checkout');
+
+            Livewire::actingAs($user)
+                ->test(FreeCitationScanner::class)
+                ->set('selectedPlanId', $plan->id)
+                ->set('checkoutMethod', 'fawaterak')
+                ->call('quickCheckout')
+                ->assertSet('errorMessage', fn ($msg) => str_contains((string) $msg, 'غير مفعلة'));
+
+            $this->assertSame(0, Payment::where('user_id', $user->id)->count());
+        } finally {
+            app()->detectEnvironment(fn () => $originalEnv);
+        }
     }
 }
