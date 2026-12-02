@@ -48,7 +48,7 @@ jobs:
           APP_KEY: base64:2fl+Ktvkfl+Fuz4Qp/A75G2RTiWVA/ZoKZvp6fiiM10=
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
-        run: php artisan test
+        run: php artisan test --display-warnings --display-deprecations
 
       - name: Run Migrations & Automated Test Suite (MySQL 8.0)
         env:
@@ -62,6 +62,6 @@ jobs:
           DB_PASSWORD: ''
         run: |
           php artisan migrate:fresh --force
-          php artisan test
+          php artisan test --display-warnings --display-deprecations
           php artisan migrate:rollback --step=7 --force
           php artisan migrate --force

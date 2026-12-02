@@ -36,16 +36,9 @@ class PaymentWebhookController extends Controller
             })
             ->first();
 
-        if ($payment) {
-            if (($result['amount_egp'] ?? null) !== null && abs((float) $result['amount_egp'] - (float) $payment->amount_egp) >= 0.01) {
-                return response()->json(['status' => 'rejected', 'message' => 'Amount mismatch'], 400);
-            }
-            if (strtoupper((string) ($result['currency'] ?? 'EGP')) !== 'EGP') {
-                return response()->json(['status' => 'rejected', 'message' => 'Currency mismatch'], 400);
-            }
-            if ($payment->status !== 'paid') {
-                PaymobService::fulfillSubscription($payment);
-            }
+        $check = $this->applyVerifiedFulfillment($payment, $result);
+        if (! $check['ok']) {
+            return response()->json(['status' => 'rejected', 'message' => $check['message']], $check['code']);
         }
 
         return response()->json([
@@ -68,7 +61,7 @@ class PaymentWebhookController extends Controller
         if (! $result['verified'] || $result['status'] !== 'paid') {
             return response()->json([
                 'status' => 'ignored',
-                'message' => 'Paymob signature verification failed',
+                'message' => 'Paymob signature verification failed or transaction not captured',
             ], 400);
         }
 
@@ -76,16 +69,9 @@ class PaymentWebhookController extends Controller
             ->where('gateway_ref', $result['payment_id'])
             ->first();
 
-        if ($payment) {
-            if (($result['amount_egp'] ?? null) !== null && abs((float) $result['amount_egp'] - (float) $payment->amount_egp) >= 0.01) {
-                return response()->json(['status' => 'rejected', 'message' => 'Amount mismatch'], 400);
-            }
-            if (strtoupper((string) ($result['currency'] ?? 'EGP')) !== 'EGP') {
-                return response()->json(['status' => 'rejected', 'message' => 'Currency mismatch'], 400);
-            }
-            if ($payment->status !== 'paid') {
-                PaymobService::fulfillSubscription($payment);
-            }
+        $check = $this->applyVerifiedFulfillment($payment, $result);
+        if (! $check['ok']) {
+            return response()->json(['status' => 'rejected', 'message' => $check['message']], $check['code']);
         }
 
         return response()->json([
@@ -96,7 +82,7 @@ class PaymentWebhookController extends Controller
 
     /**
      * Return URL after Fawaterak hosted checkout completes.
-     * Never activates a subscription solely from redirect query parameters.
+     * Applies identical verification rules as the webhook path.
      */
     public function fawaterakCallback(Request $request): RedirectResponse
     {
@@ -110,11 +96,13 @@ class PaymentWebhookController extends Controller
 
             if ($payment && $payment->status === 'paid') {
                 session()->flash('success', '🎉 تم استلام وسداد اشتراكك عبر فواتيرك بنجاح! تم شحن نقاط الذكاء الاصطناعي وتفعيل خطتك.');
+            } elseif ($payment && $payment->status === 'refunded') {
+                session()->flash('error', 'تم استرداد هذه العملية ولا يمكن إعادة تفعيلها.');
             } elseif ($payment) {
                 $fawaterak = new FawaterakService;
                 $verified = $fawaterak->verifyWebhook(['invoice_id' => $invoiceId, 'status' => $status]);
-                if ($verified['verified'] && $verified['status'] === 'paid') {
-                    PaymobService::fulfillSubscription($payment);
+                $check = $this->applyVerifiedFulfillment($payment, $verified);
+                if ($check['ok']) {
                     session()->flash('success', '🎉 تم التحقق من سداد اشتراكك عبر فواتيرك وتفعيل خطتك بنجاح!');
                 } else {
                     session()->flash('info', '⏳ تم استلام طلب الدفع، وجاري تأكيد العملية من بوابة فواتيرك.');
@@ -127,6 +115,47 @@ class PaymentWebhookController extends Controller
         }
 
         return redirect()->route('dashboard');
+    }
+
+    /**
+     * Shared strict verification guard for webhook & callback paths.
+     *
+     * @return array{ok: bool, code: int, message: string}
+     */
+    protected function applyVerifiedFulfillment(?Payment $payment, array $result): array
+    {
+        if (! ($result['verified'] ?? false) || ($result['status'] ?? '') !== 'paid') {
+            return ['ok' => false, 'code' => 400, 'message' => 'Payment not verified as paid'];
+        }
+
+        if (! $payment) {
+            return ['ok' => false, 'code' => 404, 'message' => 'Matching local payment not found'];
+        }
+
+        if ($payment->status === 'refunded') {
+            return ['ok' => false, 'code' => 409, 'message' => 'Refunded payment cannot be reactivated'];
+        }
+
+        // Reject when verified amount or currency is unavailable or mismatched
+        $verifiedAmount = $result['amount_egp'] ?? null;
+        $verifiedCurrency = $result['currency'] ?? null;
+        if ($verifiedAmount === null || empty($verifiedCurrency)) {
+            return ['ok' => false, 'code' => 400, 'message' => 'Verified amount or currency unavailable'];
+        }
+
+        if (abs((float) $verifiedAmount - (float) $payment->amount_egp) >= 0.01) {
+            return ['ok' => false, 'code' => 400, 'message' => 'Amount mismatch'];
+        }
+
+        if (strtoupper((string) $verifiedCurrency) !== 'EGP') {
+            return ['ok' => false, 'code' => 400, 'message' => 'Currency mismatch'];
+        }
+
+        if ($payment->status !== 'paid') {
+            PaymobService::fulfillSubscription($payment);
+        }
+
+        return ['ok' => true, 'code' => 200, 'message' => 'OK'];
     }
 
     /**

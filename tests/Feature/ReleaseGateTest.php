@@ -14,6 +14,7 @@ use App\Models\Prompt;
 use App\Models\User;
 use App\Services\Access\CreditService;
 use App\Services\Geo\GeoMonitorService;
+use App\Services\Payment\PaymobService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -151,5 +152,84 @@ class ReleaseGateTest extends TestCase
             ->get(route('projects.seo', ['project' => $project->id]))
             ->assertOk()
             ->assertDontSee('Google Search Console');
+    }
+
+    public function test_rb02_payment_integrity_rejects_missing_amount_currency_and_refunded_reactivation(): void
+    {
+        $user = User::factory()->create(['ai_credits_balance' => 10]);
+        $plan = Plan::create(['name' => 'Pro', 'slug' => 'pro', 'price_egp' => 799, 'ai_credits_limit' => 200]);
+
+        Gateway::create([
+            'type' => 'payment',
+            'name' => 'Fawaterak',
+            'driver' => 'fawaterak',
+            'credentials' => ['api_key' => 'live-token'],
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
+        // 1. Verified response missing amount -> rejected
+        $pendingPayment = Payment::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'gateway' => 'fawaterak',
+            'gateway_ref' => 'INV-NO-AMOUNT',
+            'amount_egp' => 799,
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            '*/getInvoiceData/INV-NO-AMOUNT' => Http::response([
+                'data' => ['paid' => 1, 'status' => 'paid', 'currency' => 'EGP'],
+            ], 200),
+            '*/getInvoiceData/INV-REFUNDED' => Http::response([
+                'data' => ['paid' => 1, 'status' => 'paid', 'total' => 799, 'currency' => 'EGP'],
+            ], 200),
+        ]);
+
+        $this->postJson('/webhooks/fawaterak', [
+            'invoice_id' => 'INV-NO-AMOUNT',
+            'invoice_status' => 'paid',
+        ])->assertStatus(400);
+        $this->assertSame('pending', $pendingPayment->fresh()->status);
+
+        // 2. Previously refunded payment cannot be reactivated by repeated webhook or callback
+        $refundedPayment = Payment::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'gateway' => 'fawaterak',
+            'gateway_ref' => 'INV-REFUNDED',
+            'amount_egp' => 799,
+            'status' => 'refunded',
+        ]);
+
+        $this->postJson('/webhooks/fawaterak', [
+            'invoice_id' => 'INV-REFUNDED',
+            'invoice_status' => 'paid',
+        ])->assertStatus(409);
+
+        $this->actingAs($user)
+            ->get('/billing/fawaterak/callback?status=success&invoice_id=INV-REFUNDED')
+            ->assertRedirect('/dashboard');
+
+        $this->assertSame('refunded', $refundedPayment->fresh()->status);
+        $this->assertSame(10, $user->fresh()->ai_credits_balance);
+
+        // 3. Paymob voided/refunded/pending flags never verify as paid
+        $hmacSecret = 'secret_hmac_123';
+        $paymob = new PaymobService(['api_key' => 'k', 'hmac_secret' => $hmacSecret]);
+        $obj = [
+            'id' => 123,
+            'amount_cents' => 79900,
+            'currency' => 'EGP',
+            'is_refunded' => true,
+            'success' => true,
+            'order' => ['id' => 999],
+        ];
+        $concat = ($obj['amount_cents'] ?? '').($obj['created_at'] ?? '').($obj['currency'] ?? '').($obj['error_occured'] ?? '').($obj['has_parent_transaction'] ?? '').($obj['id'] ?? '').($obj['integration_id'] ?? '').($obj['is_3d_secure'] ?? '').($obj['is_auth'] ?? '').($obj['is_capture'] ?? '').($obj['is_refunded'] ?? '').($obj['is_standalone_payment'] ?? '').($obj['is_voided'] ?? '').($obj['order']['id'] ?? '').($obj['owner'] ?? '').($obj['pending'] ?? '').($obj['source_data']['pan'] ?? '').($obj['source_data']['sub_type'] ?? '').($obj['source_data']['type'] ?? '').($obj['success'] ?? '');
+        $sig = hash_hmac('sha512', $concat, $hmacSecret);
+        $res = $paymob->verifyWebhook(['obj' => $obj], $sig);
+        $this->assertFalse($res['verified']);
+        $this->assertSame('refunded', $res['status']);
     }
 }

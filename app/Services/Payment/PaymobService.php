@@ -126,8 +126,12 @@ class PaymobService implements PaymentGateway
     public function verifyWebhook(array $payload, ?string $signature = null): array
     {
         $obj = $payload['obj'] ?? $payload;
-        $success = ($obj['success'] ?? false) === true;
+        $isPaidFlag = ($obj['success'] ?? false) === true;
+        $isPending = ($obj['pending'] ?? false) === true;
+        $isRefunded = ($obj['is_refunded'] ?? false) === true;
+        $isVoided = ($obj['is_voided'] ?? false) === true;
         $orderId = $obj['order']['id'] ?? ($obj['order_id'] ?? null);
+        $merchantId = $obj['owner'] ?? ($obj['order']['merchant']['id'] ?? null);
 
         // Calculate and verify HMAC strictly (fail-closed)
         $verified = false;
@@ -157,12 +161,26 @@ class PaymobService implements PaymentGateway
             $verified = hash_equals($computedHmac, $signature);
         }
 
+        $status = 'failed';
+        if ($verified) {
+            if ($isRefunded) {
+                $status = 'refunded';
+            } elseif ($isVoided) {
+                $status = 'voided';
+            } elseif ($isPending) {
+                $status = 'pending';
+            } elseif ($isPaidFlag) {
+                $status = 'paid';
+            }
+        }
+
         return [
-            'verified' => $verified && $success,
+            'verified' => $verified && $status === 'paid',
             'payment_id' => (string) $orderId,
+            'merchant_id' => $merchantId !== null ? (string) $merchantId : null,
             'amount_egp' => isset($obj['amount_cents']) ? round(((float) $obj['amount_cents']) / 100, 2) : null,
-            'currency' => $obj['currency'] ?? 'EGP',
-            'status' => ($verified && $success) ? 'paid' : 'failed',
+            'currency' => isset($obj['currency']) && $obj['currency'] !== '' ? (string) $obj['currency'] : null,
+            'status' => $status,
             'raw' => $payload,
         ];
     }
@@ -174,7 +192,8 @@ class PaymobService implements PaymentGateway
     {
         DB::transaction(function () use ($payment) {
             $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
-            if (! $lockedPayment || $lockedPayment->status === 'paid') {
+            // Never reactivate a refunded or already-paid payment
+            if (! $lockedPayment || in_array($lockedPayment->status, ['paid', 'refunded'], true)) {
                 return;
             }
 

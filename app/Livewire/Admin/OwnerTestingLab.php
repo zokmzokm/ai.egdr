@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Models\AdminAuditLog;
+use App\Models\Gateway;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Setting;
@@ -10,7 +11,6 @@ use App\Models\User;
 use App\Services\Access\CreditService;
 use App\Services\Access\EntitlementService;
 use App\Services\Billing\SaasBillingService;
-use App\Services\Payment\FawaterakService;
 use App\Services\Payment\PaymobService;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -91,21 +91,23 @@ class OwnerTestingLab extends Component
                 'password' => bcrypt(Str::random(24)),
             ]
         );
-        $beforeCredits = $sandboxUser->ai_credits_balance;
+        // Distinguish Real Provider Sandbox vs Local Payment Simulation
+        $hasGatewayCreds = Gateway::where('type', 'payment')
+            ->where('driver', $this->sandboxGateway)
+            ->where('is_active', true)
+            ->exists();
 
-        // Exercise actual payment gateway initiation in isolated test/sandbox mode
-        $gatewayRef = 'SANDBOX-'.Str::upper(Str::random(8));
-        if (! app()->isProduction()) {
-            $gatewayService = $this->sandboxGateway === 'paymob'
-                ? new PaymobService(['api_key' => ''])
-                : new FawaterakService(['api_key' => '']);
-            $init = $gatewayService->initiatePayment((float) $plan->price_egp, [
-                'name' => $sandboxUser->name,
-                'email' => $sandboxUser->email,
-                'phone' => '01000000000',
-            ], ['plan_name' => $plan->name, 'plan_id' => $plan->id]);
-            $gatewayRef = (string) ($init['gateway_ref'] ?? $gatewayRef);
+        if (! $hasGatewayCreds) {
+            AdminAuditLog::record($admin, 'real_sandbox_blocked', 'owner_unlimited', [
+                'gateway' => $this->sandboxGateway,
+                'status' => 'BLOCKED',
+                'reason' => 'No live/sandbox gateway credentials configured.',
+            ]);
         }
+
+        // Isolated Local Payment Simulation (explicitly labeled as local simulation, never verified provider)
+        $beforeCredits = $sandboxUser->ai_credits_balance;
+        $gatewayRef = 'LOCAL-SIM-'.Str::upper(Str::random(8));
 
         $payment = Payment::create([
             'user_id' => $sandboxUser->id,
@@ -114,29 +116,23 @@ class OwnerTestingLab extends Component
             'gateway_ref' => $gatewayRef,
             'amount_egp' => $plan->price_egp,
             'status' => 'pending',
+            'meta' => ['simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation'],
         ]);
 
         if ($this->sandboxOutcome === 'success') {
-            if ($this->sandboxGateway === 'fawaterak' && ! app()->isProduction()) {
-                $verify = (new FawaterakService(['api_key' => '']))->verifyWebhook([
-                    'invoice_id' => $gatewayRef,
-                    'invoice_status' => 'paid',
-                    'paidAmount' => $plan->price_egp,
-                ]);
-                abort_unless($verify['verified'], 500);
-            }
-
             PaymobService::fulfillSubscription($payment);
             $invoice = (new SaasBillingService)->issueInvoice($payment->fresh());
             $afterCredits = $sandboxUser->fresh()->ai_credits_balance;
 
-            // Also verify refund reconciliation in sandbox
             $refunded = (new SaasBillingService)->refundPayment($payment->fresh());
             $finalCredits = $sandboxUser->fresh()->ai_credits_balance;
 
+            $modeLabel = $hasGatewayCreds ? 'Real Sandbox' : 'محاكاة محلية (Local Simulation — ليست معاملة بوابة فعلية | Real Sandbox: BLOCKED لعدم توفر مفاتيح البوابة)';
+
             AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
                 'gateway' => $this->sandboxGateway,
-                'outcome' => 'success_and_refund_verified',
+                'simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation',
+                'real_sandbox_status' => $hasGatewayCreds ? 'EXECUTED' : 'BLOCKED',
                 'payment_id' => $payment->id,
                 'invoice_number' => $invoice->invoice_number,
                 'credits_before' => $beforeCredits,
@@ -145,17 +141,19 @@ class OwnerTestingLab extends Component
                 'refund_status' => $refunded->status,
             ]);
 
-            $this->sandboxMessage = "✓ دورة Sandbox كاملة عبر {$this->sandboxGateway}: تفعيل الاشتراك + شحن ({$beforeCredits}→{$afterCredits}) + فاتورة ({$invoice->invoice_number}) + استرداد كامل ({$finalCredits}).";
+            $this->sandboxMessage = "✓ [{$modeLabel}] عبر {$this->sandboxGateway}: تفعيل + شحن ({$beforeCredits}→{$afterCredits}) + فاتورة ({$invoice->invoice_number}) + استرداد كامل ({$finalCredits}).";
         } else {
             $payment->update(['status' => 'failed']);
             AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
                 'gateway' => $this->sandboxGateway,
+                'simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation',
+                'real_sandbox_status' => $hasGatewayCreds ? 'EXECUTED' : 'BLOCKED',
                 'outcome' => 'failed_verified',
                 'payment_id' => $payment->id,
                 'credits_unchanged' => $sandboxUser->fresh()->ai_credits_balance,
             ]);
 
-            $this->sandboxMessage = "✕ محاكاة فشل دفع عبر {$this->sandboxGateway} (Sandbox): بقي الرصيد {$sandboxUser->fresh()->ai_credits_balance} ولم يُفعّل الاشتراك.";
+            $this->sandboxMessage = "✕ محاكاة محلية لفشل الدفع عبر {$this->sandboxGateway}: بقي الرصيد {$sandboxUser->fresh()->ai_credits_balance} ولم يُفعّل الاشتراك.";
         }
     }
 

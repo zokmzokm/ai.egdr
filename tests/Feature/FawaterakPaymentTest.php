@@ -148,6 +148,8 @@ class FawaterakPaymentTest extends TestCase
         $response = $this->postJson('/webhooks/fawaterak', [
             'invoice_id' => 998811,
             'invoice_status' => 'paid',
+            'paidAmount' => $plan->price_egp,
+            'currency' => 'EGP',
             'payment_method' => 'Vodafone Cash',
         ]);
 
@@ -184,6 +186,28 @@ class FawaterakPaymentTest extends TestCase
             'amount_egp' => $plan->price_egp,
             'type' => 'subscription',
             'status' => 'pending',
+        ]);
+
+        Gateway::create([
+            'type' => 'payment',
+            'name' => 'Fawaterak Live',
+            'driver' => 'fawaterak',
+            'credentials' => ['api_key' => 'test_fawaterak_bearer_token'],
+            'settings' => ['sandbox' => false],
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
+        Http::fake([
+            'https://app.fawaterk.com/api/v2/getInvoiceData/INV_774411' => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'paid' => 1,
+                    'status' => 'paid',
+                    'total' => $plan->price_egp,
+                    'currency' => 'EGP',
+                ],
+            ], 200),
         ]);
 
         $response = $this->actingAs($user)->get('/billing/fawaterak/callback?status=success&invoice_id=INV_774411');
