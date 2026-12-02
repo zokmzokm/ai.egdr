@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Billing\PaymentWebhookController;
 use App\Livewire\Admin\GatewaysManager;
+use App\Livewire\Admin\OwnerTestingLab;
 use App\Livewire\Articles\ArticleEditor;
 use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
@@ -169,4 +170,10 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/gateways', GatewaysManager::class)->name('gateways');
+    Route::get('/testing-lab', OwnerTestingLab::class)->name('testing-lab');
+    Route::post('/mode/exit-simulation', function () {
+        app(\App\Services\Access\EntitlementService::class)->exitSimulation(auth()->user());
+
+        return back()->with('status', 'تمت العودة إلى وضع المالك غير المحدود بنجاح!');
+    })->name('mode.exit-simulation');
 });

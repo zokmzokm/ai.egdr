@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\Access\CreditService;
+use App\Services\Access\EntitlementService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -43,12 +45,27 @@ class User extends Authenticatable
         return $this->hasMany(AiCall::class);
     }
 
+    public function isOwnerUnlimited(): bool
+    {
+        return app(EntitlementService::class)->isOwnerUnlimited($this);
+    }
+
+    public function isSimulatingCustomer(): bool
+    {
+        return app(EntitlementService::class)->isSimulating($this);
+    }
+
+    public function canAccessFeature(string $feature): bool
+    {
+        return app(EntitlementService::class)->canAccessFeature($this, $feature);
+    }
+
     /**
      * Check if user has enough AI credits.
      */
     public function hasAiCredits(int $amount = 1): bool
     {
-        return $this->is_admin || $this->ai_credits_balance >= $amount;
+        return app(CreditService::class)->hasCredits($this, $amount);
     }
 
     /**
@@ -56,16 +73,6 @@ class User extends Authenticatable
      */
     public function deductAiCredits(int $amount = 1): bool
     {
-        if ($this->is_admin) {
-            return true;
-        }
-
-        if ($this->ai_credits_balance < $amount) {
-            return false;
-        }
-
-        $this->decrement('ai_credits_balance', $amount);
-
-        return true;
+        return app(CreditService::class)->deductCredits($this, $amount);
     }
 }

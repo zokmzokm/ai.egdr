@@ -19,8 +19,29 @@
     @livewireStyles
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
-    <!-- Super Admin Impersonation Alert Banner -->
-    @if (session('impersonating_admin_id') && auth()->check())
+    <!-- Super Admin Customer Simulation Banner (Isolated Session) -->
+    @if (auth()->check() && auth()->user()->isSimulatingCustomer())
+        @php
+            $simState = app(\App\Services\Access\EntitlementService::class)->getSimulationState(auth()->user());
+        @endphp
+        <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-3 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg">🧪</span>
+                <span>أنت الآن في وضع <strong>محاكاة العميل (Customer Simulation Mode)</strong> — الباقة: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ $simState['plan_name'] ?? 'Free' }}</code> — الرصيد المحاكى: {{ $simState['simulated_credits'] ?? 0 }} نقطة (بيانات معزولة).</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('admin.testing-lab') }}" class="text-xs sm:text-sm bg-white/20 hover:bg-white/30 text-white px-3.5 py-1.5 rounded-xl transition">
+                    🧪 مختبر المالك
+                </a>
+                <form action="{{ route('admin.mode.exit-simulation') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="bg-white text-slate-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black hover:bg-amber-100 transition shadow cursor-pointer">
+                        👑 العودة لوضع المالك غير المحدود
+                    </button>
+                </form>
+            </div>
+        </div>
+    @elseif (session('impersonating_admin_id') && auth()->check())
         <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-3 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
             <div class="flex items-center gap-2.5">
                 <span class="text-lg animate-bounce">👤</span>
@@ -68,8 +89,11 @@
                         💳 الباقات والأسعار
                     </a>
                     @if (auth()->user()?->is_admin)
-                        <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
-                            ⚙️ إدارة البوابات (Admin)
+                        <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.gateways') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
+                            ⚙️ البوابات
+                        </a>
+                        <a href="{{ route('admin.testing-lab') }}" class="px-3.5 py-2 rounded-xl text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 transition {{ request()->routeIs('admin.testing-lab') ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : '' }}">
+                            🧪 مختبر المالك
                         </a>
                     @endif
                 </nav>
@@ -78,14 +102,21 @@
             <!-- User Credits & Profile -->
             <div class="flex items-center gap-3">
                 @auth
-                    <!-- AI Credits Balance & Top-up -->
-                    <div class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 px-4 py-2 rounded-full text-xs sm:text-sm">
-                        <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
-                        <span class="font-black text-white text-base">{{ auth()->user()->ai_credits_balance }}</span>
-                        <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-0.5 rounded-full text-xs transition">
-                            + شحن
-                        </a>
-                    </div>
+                    @if (auth()->user()->isOwnerUnlimited())
+                        <!-- Super Admin Unlimited Mode Badge (No Paywall / No Top-up CTA) -->
+                        <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 px-4 py-2 rounded-full text-xs sm:text-sm">
+                            <span class="text-emerald-300 font-black">👑 وضع المالك: غير محدود</span>
+                        </div>
+                    @else
+                        <!-- Customer / Simulation AI Credits Balance & Top-up -->
+                        <div class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 px-4 py-2 rounded-full text-xs sm:text-sm">
+                            <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
+                            <span class="font-black text-white text-base">{{ auth()->user()->ai_credits_balance }}</span>
+                            <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-0.5 rounded-full text-xs transition">
+                                + شحن
+                            </a>
+                        </div>
+                    @endif
 
                     @if (auth()->user()?->is_admin)
                         <form action="{{ route('admin.switch-to-client') }}" method="POST" class="hidden sm:inline">

@@ -6,6 +6,7 @@ use App\Models\Keyword;
 use App\Models\Project;
 use App\Models\SerpResult;
 use App\Models\SerpSnapshot;
+use App\Services\Access\QuotaService;
 use App\Services\Serp\SerpService;
 use Livewire\Component;
 
@@ -51,6 +52,12 @@ class ProjectsManager extends Component
     public function createProject()
     {
         $this->validate();
+
+        if (! (new QuotaService)->canCreateProject(auth()->user())) {
+            session()->flash('error', 'وصلت للحد الأقصى للمشاريع في باقتك الحالية. قم بالترقية لإضافة المزيد.');
+
+            return;
+        }
 
         $project = Project::create([
             'user_id' => auth()->id(),
@@ -99,6 +106,12 @@ class ProjectsManager extends Component
         ]);
 
         $project = Project::where('id', $this->selectedProjectId)->where('user_id', auth()->id())->firstOrFail();
+
+        if (! (new QuotaService)->canAddKeyword(auth()->user(), $project->keywords()->count())) {
+            session()->flash('error', 'وصلت للحد الأقصى للكلمات المفتاحية في باقتك الحالية.');
+
+            return;
+        }
 
         $keyword = Keyword::create([
             'project_id' => $project->id,
