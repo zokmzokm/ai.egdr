@@ -165,7 +165,7 @@ class FawaterakService implements PaymentGateway
         $isPaid = in_array($status, ['paid', 'success', 'captured']);
 
         $remoteAmount = null;
-        $remoteCurrency = $payload['currency'] ?? 'EGP';
+        $remoteCurrency = null;
 
         // Double-check with Fawaterak API server if token is configured
         $verified = false;
@@ -179,8 +179,8 @@ class FawaterakService implements PaymentGateway
                 if ($checkRes->successful()) {
                     $remoteData = $checkRes->json('data') ?? [];
                     $remotePaid = ($remoteData['paid'] ?? 0) == 1 || strtolower($remoteData['status'] ?? '') === 'paid';
-                    $remoteAmount = isset($remoteData['total']) ? (float) $remoteData['total'] : ($payload['paidAmount'] ?? null);
-                    $remoteCurrency = $remoteData['currency'] ?? $remoteCurrency;
+                    $remoteAmount = isset($remoteData['total']) ? (float) $remoteData['total'] : null;
+                    $remoteCurrency = $remoteData['currency'] ?? null;
                     $verified = $remotePaid;
                     if ($remotePaid) {
                         $isPaid = true;
@@ -194,13 +194,14 @@ class FawaterakService implements PaymentGateway
             // Fail-closed in production; allow local/testing without live token
             $verified = ! app()->isProduction() && $isPaid;
             $remoteAmount = isset($payload['paidAmount']) ? (float) $payload['paidAmount'] : null;
+            $remoteCurrency = $payload['currency'] ?? null;
         }
 
         return [
             'verified' => $verified && $isPaid,
             'payment_id' => (string) $invoiceId,
             'amount_egp' => $remoteAmount !== null ? (float) $remoteAmount : null,
-            'currency' => (string) $remoteCurrency,
+            'currency' => $remoteCurrency !== null ? (string) $remoteCurrency : null,
             'status' => ($verified && $isPaid) ? 'paid' : 'failed',
             'raw' => $payload,
         ];

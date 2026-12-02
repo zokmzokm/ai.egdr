@@ -37,6 +37,9 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Prepare Environment File for Testing
+        run: cp .env.example .env
+
       - name: Install NPM & Build Assets
         run: |
           npm ci --ignore-scripts

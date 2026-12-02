@@ -14,6 +14,7 @@ use App\Models\Prompt;
 use App\Models\User;
 use App\Services\Access\CreditService;
 use App\Services\Geo\GeoMonitorService;
+use App\Services\Payment\FawaterakService;
 use App\Services\Payment\PaymobService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -231,5 +232,65 @@ class ReleaseGateTest extends TestCase
         $res = $paymob->verifyWebhook(['obj' => $obj], $sig);
         $this->assertFalse($res['verified']);
         $this->assertSame('refunded', $res['status']);
+    }
+
+    public function test_cr01_fawaterak_does_not_assume_currency_or_unverified_payload_amount(): void
+    {
+        Gateway::create([
+            'type' => 'payment',
+            'name' => 'Fawaterak',
+            'driver' => 'fawaterak',
+            'credentials' => ['api_key' => 'live_key'],
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
+        Http::fake([
+            '*/getInvoiceData/INV-NO-CUR' => Http::response([
+                'data' => ['paid' => 1, 'status' => 'paid', 'total' => 799],
+            ], 200),
+            '*/getInvoiceData/INV-NO-TOTAL' => Http::response([
+                'data' => ['paid' => 1, 'status' => 'paid', 'currency' => 'EGP'],
+            ], 200),
+        ]);
+
+        $fawaterak = new FawaterakService;
+
+        $noCurrency = $fawaterak->verifyWebhook(['invoice_id' => 'INV-NO-CUR', 'invoice_status' => 'paid']);
+        $this->assertNull($noCurrency['currency']);
+
+        $noTotal = $fawaterak->verifyWebhook([
+            'invoice_id' => 'INV-NO-TOTAL',
+            'invoice_status' => 'paid',
+            'paidAmount' => 799,
+        ]);
+        $this->assertNull($noTotal['amount_egp']);
+    }
+
+    public function test_cr02_owner_lab_never_classifies_local_sim_as_real_sandbox_when_gateway_exists(): void
+    {
+        $owner = User::factory()->create(['is_admin' => true, 'email' => 'owner-cr02@eyes.local']);
+        Gateway::create([
+            'type' => 'payment',
+            'name' => 'Paymob',
+            'driver' => 'paymob',
+            'credentials' => ['api_key' => 'dummy_key'],
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
+        Livewire::actingAs($owner)
+            ->test(OwnerTestingLab::class)
+            ->set('sandboxGateway', 'paymob')
+            ->set('sandboxOutcome', 'success')
+            ->call('runSandboxPaymentTest')
+            ->assertSet('sandboxMessage', fn ($msg) => str_contains($msg, 'Local Simulation'));
+
+        $this->assertDatabaseHas('payments', [
+            'gateway' => 'paymob',
+        ]);
+
+        $latest = Payment::latest('id')->first();
+        $this->assertSame('local_simulation', $latest->meta['simulation_type'] ?? null);
     }
 }

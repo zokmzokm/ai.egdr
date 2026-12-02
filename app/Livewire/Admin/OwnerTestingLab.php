@@ -106,8 +106,10 @@ class OwnerTestingLab extends Component
         }
 
         // Isolated Local Payment Simulation (explicitly labeled as local simulation, never verified provider)
+        // Even if Gateway credentials exist in DB, a local DB record is NEVER a Real Sandbox transaction.
         $beforeCredits = $sandboxUser->ai_credits_balance;
         $gatewayRef = 'LOCAL-SIM-'.Str::upper(Str::random(8));
+        $realSandboxStatus = $hasGatewayCreds ? 'NOT_EXECUTED_LOCAL_SIM_ONLY' : 'BLOCKED';
 
         $payment = Payment::create([
             'user_id' => $sandboxUser->id,
@@ -116,7 +118,7 @@ class OwnerTestingLab extends Component
             'gateway_ref' => $gatewayRef,
             'amount_egp' => $plan->price_egp,
             'status' => 'pending',
-            'meta' => ['simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation'],
+            'meta' => ['simulation_type' => 'local_simulation'],
         ]);
 
         if ($this->sandboxOutcome === 'success') {
@@ -127,12 +129,14 @@ class OwnerTestingLab extends Component
             $refunded = (new SaasBillingService)->refundPayment($payment->fresh());
             $finalCredits = $sandboxUser->fresh()->ai_credits_balance;
 
-            $modeLabel = $hasGatewayCreds ? 'Real Sandbox' : 'محاكاة محلية (Local Simulation — ليست معاملة بوابة فعلية | Real Sandbox: BLOCKED لعدم توفر مفاتيح البوابة)';
+            $modeLabel = $hasGatewayCreds
+                ? 'محاكاة محلية (Local Simulation — ليست معاملة بوابة فعلية | Real Sandbox: غير منفذ)'
+                : 'محاكاة محلية (Local Simulation — ليست معاملة بوابة فعلية | Real Sandbox: BLOCKED لعدم توفر مفاتيح البوابة)';
 
             AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
                 'gateway' => $this->sandboxGateway,
-                'simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation',
-                'real_sandbox_status' => $hasGatewayCreds ? 'EXECUTED' : 'BLOCKED',
+                'simulation_type' => 'local_simulation',
+                'real_sandbox_status' => $realSandboxStatus,
                 'payment_id' => $payment->id,
                 'invoice_number' => $invoice->invoice_number,
                 'credits_before' => $beforeCredits,
@@ -146,8 +150,8 @@ class OwnerTestingLab extends Component
             $payment->update(['status' => 'failed']);
             AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
                 'gateway' => $this->sandboxGateway,
-                'simulation_type' => $hasGatewayCreds ? 'real_sandbox' : 'local_simulation',
-                'real_sandbox_status' => $hasGatewayCreds ? 'EXECUTED' : 'BLOCKED',
+                'simulation_type' => 'local_simulation',
+                'real_sandbox_status' => $realSandboxStatus,
                 'outcome' => 'failed_verified',
                 'payment_id' => $payment->id,
                 'credits_unchanged' => $sandboxUser->fresh()->ai_credits_balance,

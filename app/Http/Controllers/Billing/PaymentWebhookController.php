@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Billing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Services\Payment\FawaterakService;
 use App\Services\Payment\PaymobService;
 use Illuminate\Http\JsonResponse;
@@ -124,6 +125,10 @@ class PaymentWebhookController extends Controller
      */
     protected function applyVerifiedFulfillment(?Payment $payment, array $result): array
     {
+        if (app()->isProduction() && Setting::get('commercial_payments_enabled', '0') !== '1') {
+            return ['ok' => false, 'code' => 503, 'message' => 'Commercial payments are disabled pending sandbox verification'];
+        }
+
         if (! ($result['verified'] ?? false) || ($result['status'] ?? '') !== 'paid') {
             return ['ok' => false, 'code' => 400, 'message' => 'Payment not verified as paid'];
         }
