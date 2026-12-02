@@ -125,9 +125,9 @@ class GeoClosedLoopService
         // Save version snapshot for rollback before modifying content
         ArticleVersion::create([
             'article_id' => $article->id,
-            'version_number' => ($article->versions()->max('version_number') ?? 0) + 1,
             'content' => (string) $article->content,
             'score' => (int) ($article->score ?? 0),
+            'created_by' => 'ai',
         ]);
 
         if (! str_contains((string) $article->content_html, '<!-- Eyes GEO Direct Answer Block -->')) {
