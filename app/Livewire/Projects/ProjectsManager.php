@@ -6,13 +6,16 @@ use App\Models\Keyword;
 use App\Models\Project;
 use App\Models\SerpResult;
 use App\Models\SerpSnapshot;
+use App\Services\Access\QuotaService;
 use App\Services\Serp\SerpService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ProjectsManager extends Component
 {
     public $showCreateModal = false;
 
+    #[Locked]
     public $selectedProjectId = null;
 
     // New project fields
@@ -52,6 +55,12 @@ class ProjectsManager extends Component
     {
         $this->validate();
 
+        if (! (new QuotaService)->canCreateProject(auth()->user())) {
+            session()->flash('error', 'وصلت للحد الأقصى للمشاريع في باقتك الحالية. قم بالترقية لإضافة المزيد.');
+
+            return;
+        }
+
         $project = Project::create([
             'user_id' => auth()->id(),
             'name' => $this->name,
@@ -71,7 +80,8 @@ class ProjectsManager extends Component
 
     public function selectProject(int $id)
     {
-        $this->selectedProjectId = $id;
+        $project = Project::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+        $this->selectedProjectId = $project->id;
         $this->serpAnalysis = null;
     }
 
@@ -100,6 +110,12 @@ class ProjectsManager extends Component
 
         $project = Project::where('id', $this->selectedProjectId)->where('user_id', auth()->id())->firstOrFail();
 
+        if (! (new QuotaService)->canAddKeyword(auth()->user(), $project->keywords()->count())) {
+            session()->flash('error', 'وصلت للحد الأقصى للكلمات المفتاحية في باقتك الحالية.');
+
+            return;
+        }
+
         $keyword = Keyword::create([
             'project_id' => $project->id,
             'keyword' => trim($this->newKeyword),
@@ -114,6 +130,7 @@ class ProjectsManager extends Component
     public function analyzeKeyword(int $keywordId)
     {
         $keyword = Keyword::with('project')->findOrFail($keywordId);
+        abort_unless($keyword->project && $keyword->project->user_id === auth()->id(), 403);
         $this->analyzingKeywordId = $keywordId;
 
         $serpService = new SerpService;

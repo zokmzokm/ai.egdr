@@ -165,18 +165,59 @@
                 </span>
             </div>
 
-            <div class="space-y-4">
-                @foreach ($technicalChecks as $chk)
-                    <div class="p-4 rounded-2xl bg-slate-950 border {{ $chk['passed'] ? 'border-emerald-500/30' : 'border-rose-500/30' }} flex items-start gap-3.5">
-                        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm font-black {{ $chk['passed'] ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400' }}">
-                            {{ $chk['passed'] ? '✓' : '✕' }}
-                        </div>
-                        <div>
-                            <h3 class="text-sm sm:text-base font-bold text-white">{{ $chk['label'] }}</h3>
-                            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">{{ $chk['detail'] }}</p>
-                        </div>
+            <div class="space-y-5">
+                @php
+                    $positives = collect($technicalChecks)->where('passed', true)->values();
+                    $negatives = collect($technicalChecks)->where('passed', false)->values();
+                @endphp
+
+                <!-- Stage 1: Positives First -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-emerald-400">
+                        <span>✅</span>
+                        <span>أولاً: نقاط القوة والإيجابيات في موقعك</span>
                     </div>
-                @endforeach
+                    @if ($positives->isEmpty())
+                        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs sm:text-sm text-emerald-200">
+                            نطاقك <span class="font-mono font-bold">{{ $domain }}</span> نشط وقابل للتحسين السريع خلال دقائق فور تفعيل الحلول.
+                        </div>
+                    @else
+                        @foreach ($positives as $chk)
+                            <div class="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/30 flex items-start gap-3.5">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm font-black bg-emerald-500/15 text-emerald-400">✓</div>
+                                <div>
+                                    <h3 class="text-sm sm:text-base font-bold text-white">{{ $chk['label'] }}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">{{ $chk['detail'] }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+
+                <!-- Stage 2: Negatives + Fix CTA -> Pricing -->
+                @if ($negatives->isNotEmpty())
+                    <div class="space-y-3 pt-2 border-t border-slate-800/80">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-rose-400">
+                            <span>⚠️</span>
+                            <span>ثانياً: السلبيات والمشاكل التي تمنع تصدّر موقعك</span>
+                        </div>
+                        @foreach ($negatives as $chk)
+                            <div class="p-4 rounded-2xl bg-slate-950 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm font-black bg-rose-500/15 text-rose-400">✕</div>
+                                    <div>
+                                        <h3 class="text-sm sm:text-base font-bold text-white">{{ $chk['label'] }}</h3>
+                                        <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">{{ $chk['detail'] }}</p>
+                                    </div>
+                                </div>
+                                <a href="{{ auth()->check() && auth()->user()->ai_credits_balance > 0 ? route('dashboard') : route('pricing', ['niche' => $niche, 'domain' => $domain]) }}"
+                                    class="shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-black shadow-lg transition whitespace-nowrap text-center">
+                                    🔧 اضغط للإصلاح
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </div>

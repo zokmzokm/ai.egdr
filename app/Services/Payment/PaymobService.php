@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -43,7 +44,11 @@ class PaymobService implements PaymentGateway
     public function initiatePayment(float $amountEgp, array $customerDetails, array $meta = []): array
     {
         if (empty($this->apiKey)) {
-            // Mock checkout response for testing / development without live credentials
+            if (app()->isProduction()) {
+                throw new RuntimeException('بوابة الدفع Paymob غير مفعلة في بيئة الإنتاج.');
+            }
+
+            // Mock checkout response for local testing / development without live credentials
             return [
                 'redirect_url' => url('/billing/mock-paymob?amount='.$amountEgp),
                 'payment_id' => 'mock_paymob_'.uniqid(),
@@ -121,11 +126,15 @@ class PaymobService implements PaymentGateway
     public function verifyWebhook(array $payload, ?string $signature = null): array
     {
         $obj = $payload['obj'] ?? $payload;
-        $success = ($obj['success'] ?? false) === true;
+        $isPaidFlag = ($obj['success'] ?? false) === true;
+        $isPending = ($obj['pending'] ?? false) === true;
+        $isRefunded = ($obj['is_refunded'] ?? false) === true;
+        $isVoided = ($obj['is_voided'] ?? false) === true;
         $orderId = $obj['order']['id'] ?? ($obj['order_id'] ?? null);
+        $merchantId = $obj['owner'] ?? ($obj['order']['merchant']['id'] ?? null);
 
-        // Calculate and verify HMAC if secret configured
-        $verified = true;
+        // Calculate and verify HMAC strictly (fail-closed)
+        $verified = false;
         if (! empty($this->hmacSecret) && ! empty($signature)) {
             $concatenated = ($obj['amount_cents'] ?? '').
                             ($obj['created_at'] ?? '').
@@ -152,42 +161,64 @@ class PaymobService implements PaymentGateway
             $verified = hash_equals($computedHmac, $signature);
         }
 
+        $status = 'failed';
+        if ($verified) {
+            if ($isRefunded) {
+                $status = 'refunded';
+            } elseif ($isVoided) {
+                $status = 'voided';
+            } elseif ($isPending) {
+                $status = 'pending';
+            } elseif ($isPaidFlag) {
+                $status = 'paid';
+            }
+        }
+
         return [
-            'verified' => $verified && $success,
+            'verified' => $verified && $status === 'paid',
             'payment_id' => (string) $orderId,
-            'status' => ($verified && $success) ? 'paid' : 'failed',
+            'merchant_id' => $merchantId !== null ? (string) $merchantId : null,
+            'amount_egp' => isset($obj['amount_cents']) ? round(((float) $obj['amount_cents']) / 100, 2) : null,
+            'currency' => isset($obj['currency']) && $obj['currency'] !== '' ? (string) $obj['currency'] : null,
+            'status' => $status,
             'raw' => $payload,
         ];
     }
 
     /**
-     * Complete payment activation for a user and plan.
+     * Complete payment activation for a user and plan atomically and idempotently.
      */
     public static function fulfillSubscription(Payment $payment): void
     {
-        $payment->status = 'paid';
-        $payment->paid_at = now();
-        $payment->save();
+        DB::transaction(function () use ($payment) {
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
+            // Never reactivate a refunded or already-paid payment
+            if (! $lockedPayment || in_array($lockedPayment->status, ['paid', 'refunded'], true)) {
+                return;
+            }
 
-        $user = $payment->user;
-        $plan = $payment->plan;
+            $lockedPayment->status = 'paid';
+            $lockedPayment->paid_at = now();
+            $lockedPayment->save();
 
-        if ($plan && $user) {
-            // Create or extend subscription
-            $subscription = Subscription::create([
-                'user_id' => $user->id,
-                'plan_id' => $plan->id,
-                'status' => 'active',
-                'starts_at' => now(),
-                'ends_at' => now()->addDays($plan->billing_cycle_days ?: 30),
-                'auto_renew' => true,
-            ]);
+            $user = $lockedPayment->user;
+            $plan = $lockedPayment->plan;
 
-            $payment->subscription_id = $subscription->id;
-            $payment->save();
+            if ($plan && $user) {
+                $subscription = Subscription::create([
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status' => 'active',
+                    'starts_at' => now(),
+                    'ends_at' => now()->addDays($plan->billing_cycle_days ?: 30),
+                    'auto_renew' => true,
+                ]);
 
-            // Credit user with plan AI credits
-            $user->increment('ai_credits_balance', $plan->ai_credits_limit);
-        }
+                $lockedPayment->subscription_id = $subscription->id;
+                $lockedPayment->save();
+
+                $user->increment('ai_credits_balance', $plan->ai_credits_limit);
+            }
+        });
     }
 }

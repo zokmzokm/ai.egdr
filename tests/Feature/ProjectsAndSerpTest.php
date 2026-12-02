@@ -45,7 +45,7 @@ class ProjectsAndSerpTest extends TestCase
         // Add a keyword
         Livewire::actingAs($user)
             ->test(ProjectsManager::class)
-            ->set('selectedProjectId', $project->id)
+            ->call('selectProject', $project->id)
             ->set('newKeyword', 'أفضل دكتور تخسيس في القاهرة')
             ->call('addKeyword')
             ->assertHasNoErrors();

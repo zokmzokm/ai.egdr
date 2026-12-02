@@ -14,11 +14,17 @@ class PromptRun extends Model
     protected $fillable = [
         'prompt_id',
         'engine',
+        'model',
+        'search_mode',
+        'data_source',
+        'run_status',
+        'api_cost_usd',
         'answer',
         'brand_mentioned',
         'url_cited',
         'citation_url',
         'competitors',
+        'verified_citations',
         'ai_call_id',
         'run_at',
     ];
@@ -27,6 +33,8 @@ class PromptRun extends Model
         'brand_mentioned' => 'boolean',
         'url_cited' => 'boolean',
         'competitors' => 'array',
+        'verified_citations' => 'array',
+        'api_cost_usd' => 'float',
         'run_at' => 'datetime',
     ];
 

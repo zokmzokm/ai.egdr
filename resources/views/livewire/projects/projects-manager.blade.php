@@ -18,6 +18,18 @@
         </div>
     @endif
 
+    @if ($selectedProject && $selectedProject->keywords->isEmpty())
+        <!-- Onboarding Guide -->
+        <div class="p-5 rounded-3xl bg-gradient-to-r from-indigo-950/60 via-slate-900 to-cyan-950/40 border border-indigo-500/30 space-y-3">
+            <div class="text-sm font-black text-white">🚀 خطة البدء السريع (Onboarding)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/30 text-emerald-300 font-bold">✓ 1. تم إضافة موقعك ({{ $selectedProject->domain }})</div>
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-indigo-500/30 text-indigo-200 font-bold">2. أضف أول كلمة مفتاحية مستهدفة بالأسفل</div>
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-slate-300 font-bold">3. شغّل التدقيق التقني ورصد GEO واكتشف الفرص</div>
+            </div>
+        </div>
+    @endif
+
     <!-- Create Project Modal / Drawer -->
     @if ($showCreateModal)
         <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 border border-indigo-500/40 shadow-2xl">
@@ -174,6 +186,68 @@
                                 <span>📡</span>
                                 <span>رصد الـ GEO والذكاء الاصطناعي</span>
                             </a>
+                            <a href="{{ route('projects.ranks', ['project' => $selectedProject->id]) }}"
+                                class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-emerald-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>📊</span>
+                                <span>تتبّع الترتيب</span>
+                            </a>
+                            <a href="{{ route('projects.seo', ['project' => $selectedProject->id]) }}"
+                                class="bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-cyan-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>🔎</span>
+                                <span>ذكاء السيو</span>
+                            </a>
+                            <a href="{{ route('projects.autopilot', ['project' => $selectedProject->id]) }}"
+                                class="bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-amber-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>🤖</span>
+                                <span>Autopilot</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Ready-to-Deploy Actionable Fixes Box (For Paid Subscribers) -->
+                    @php
+                        $schemaJson = json_encode([
+                            '@context' => 'https://schema.org',
+                            '@type' => $selectedProject->niche === 'medical' ? 'MedicalClinic' : 'Organization',
+                            'name' => $selectedProject->name,
+                            'url' => 'https://' . ltrim($selectedProject->domain, 'https://'),
+                        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+                    @endphp
+                    <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-950 to-indigo-950/40 border border-emerald-500/30 space-y-3"
+                         x-data="{ copiedSchema: false, showSchema: false }">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-black text-emerald-300 flex items-center gap-2">
+                                    <span>🛠️</span>
+                                    <span>حلول فورية جاهزة للتطبيق على {{ $selectedProject->domain }}</span>
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">انسخ ملفات التحسين الجاهزة أو نفّذها تلقائياً من الأدوات التالية:</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" @click="showSchema = !showSchema"
+                                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700 transition cursor-pointer">
+                                    🏷️ عرض كود Schema الجاهز
+                                </button>
+                                <a href="{{ route('projects.llmstxt', ['project' => $selectedProject->id, 'full' => 1]) }}" target="_blank"
+                                    class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700 transition">
+                                    📄 فتح llms-full.txt
+                                </a>
+                            </div>
+                        </div>
+
+                        <div x-show="showSchema" x-cloak class="pt-2 space-y-2">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span>أضف هذا الكود داخل وسم <code>&lt;head&gt;</code> في موقعك:</span>
+                                <button type="button"
+                                    @click="navigator.clipboard.writeText($refs.schemaBox.innerText); copiedSchema = true; setTimeout(() => copiedSchema = false, 2000)"
+                                    class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">
+                                    <span x-show="!copiedSchema">📋 نسخ الكود</span>
+                                    <span x-show="copiedSchema">✓ تم النسخ</span>
+                                </button>
+                            </div>
+                            <pre x-ref="schemaBox" dir="ltr" class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-emerald-300 overflow-x-auto font-mono">&lt;script type="application/ld+json"&gt;
+{!! $schemaJson !!}
+&lt;/script&gt;</pre>
                         </div>
                     </div>
 

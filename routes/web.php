@@ -2,12 +2,17 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Billing\PaymentWebhookController;
+use App\Livewire\Admin\AdminDashboard;
 use App\Livewire\Admin\GatewaysManager;
+use App\Livewire\Admin\OwnerTestingLab;
 use App\Livewire\Articles\ArticleEditor;
 use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
+use App\Livewire\Projects\AutopilotCenter;
 use App\Livewire\Projects\ProjectsManager;
+use App\Livewire\Projects\RankTrackerDashboard;
+use App\Livewire\Projects\SeoIntelligenceDashboard;
 use App\Livewire\Public\PublicAnalyticsDashboard;
 use App\Models\Project;
 use App\Services\Seo\LlmsTxtGeneratorService;
@@ -31,16 +36,15 @@ Route::get('/pricing', PricingPlans::class)->name('pricing');
 // Public Pre-Subscription Analytics & Transactions Dashboard
 Route::get('/analytics', PublicAnalyticsDashboard::class)->name('public.analytics');
 
-// Health check endpoint for host verification & uptime monitoring
+// Health check endpoint for host verification & uptime monitoring (no internal versions or raw errors leaked)
 Route::get('/health', function () {
     $dbOk = false;
-    $dbError = null;
 
     try {
         DB::connection()->getPdo();
         $dbOk = true;
     } catch (Throwable $e) {
-        $dbError = $e->getMessage();
+        $dbOk = false;
     }
 
     $cacheOk = false;
@@ -48,7 +52,7 @@ Route::get('/health', function () {
         Cache::put('health_check', true, 10);
         $cacheOk = Cache::get('health_check') === true;
     } catch (Throwable $e) {
-        // Cache error
+        $cacheOk = false;
     }
 
     $status = $dbOk && $cacheOk ? 'healthy' : 'degraded';
@@ -56,10 +60,8 @@ Route::get('/health', function () {
     return response()->json([
         'app' => 'Eyes',
         'status' => $status,
-        'database' => $dbOk ? 'connected' : 'error: '.$dbError,
+        'database' => $dbOk ? 'connected' : 'error',
         'cache' => $cacheOk ? 'working' : 'error',
-        'php' => PHP_VERSION,
-        'laravel' => app()->version(),
         'timestamp' => now()->toIso8601String(),
     ], $status === 'healthy' ? 200 : 503);
 });
@@ -108,6 +110,33 @@ Route::middleware('auth')->group(function () {
 
     // GEO Monitoring & Closed Loop Routes
     Route::get('/projects/{project}/geo', GeoDashboard::class)->name('projects.geo');
+
+    // Rank Tracker Route
+    Route::get('/projects/{project}/ranks', RankTrackerDashboard::class)->name('projects.ranks');
+
+    // SEO Intelligence Suite Route
+    Route::get('/projects/{project}/seo', SeoIntelligenceDashboard::class)->name('projects.seo');
+
+    // Eyes Autopilot Route
+    Route::get('/projects/{project}/autopilot', AutopilotCenter::class)->name('projects.autopilot');
+
+    // Reports & Export Routes (M12)
+    Route::get('/projects/{project}/reports/csv', function (Project $project) {
+        abort_unless($project->user_id === auth()->id() || auth()->user()->isOwnerUnlimited(), 403);
+        $csv = (new \App\Services\Reports\ReportCenterService)->exportCsv($project);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="eyes-report-'.$project->id.'.csv"',
+        ]);
+    })->name('projects.reports.csv');
+
+    Route::get('/projects/{project}/reports/html', function (Project $project) {
+        abort_unless($project->user_id === auth()->id() || auth()->user()->isOwnerUnlimited(), 403);
+        $html = (new \App\Services\Reports\ReportCenterService)->exportPrintableHtml($project);
+
+        return response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']);
+    })->name('projects.reports.html');
 
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {
@@ -164,5 +193,12 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', AdminDashboard::class)->name('dashboard');
     Route::get('/gateways', GatewaysManager::class)->name('gateways');
+    Route::get('/testing-lab', OwnerTestingLab::class)->name('testing-lab');
+    Route::post('/mode/exit-simulation', function () {
+        app(\App\Services\Access\EntitlementService::class)->exitSimulation(auth()->user());
+
+        return back()->with('status', 'تمت العودة إلى وضع المالك غير المحدود بنجاح!');
+    })->name('mode.exit-simulation');
 });

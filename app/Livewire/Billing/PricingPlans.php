@@ -5,6 +5,7 @@ namespace App\Livewire\Billing;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Services\Payment\FawaterakService;
 use App\Services\Payment\InstaPayService;
 use App\Services\Payment\PaymobService;
@@ -46,6 +47,12 @@ class PricingPlans extends Component
 
     public function selectPlan(int $planId)
     {
+        if (auth()->check() && auth()->user()->isOwnerUnlimited()) {
+            session()->flash('success', 'أنت في وضع المالك غير المحدود (Owner Unlimited Mode) — جميع المميزات مفتوحة مجاناً دون الحاجة للاشتراك.');
+
+            return null;
+        }
+
         $this->selectedPlanId = $planId;
         if (! auth()->check()) {
             return redirect()->route('register', [
@@ -59,6 +66,12 @@ class PricingPlans extends Component
 
     public function checkout()
     {
+        if (app()->isProduction() && Setting::get('commercial_payments_enabled', '0') !== '1') {
+            session()->flash('error', 'المدفوعات التجارية غير مفعلة حالياً حتى نجاح اختبار Sandbox واعتماد الإطلاق.');
+
+            return null;
+        }
+
         $this->validate([
             'selectedPlanId' => 'required|exists:plans,id',
             'paymentMethod' => 'required|in:fawaterak,card,wallet,instapay',

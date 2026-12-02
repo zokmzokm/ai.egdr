@@ -28,7 +28,7 @@ class GeoClosedLoopTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::create([
+        $this->user = User::factory()->create([
             'name' => 'Dr. Hesham',
             'email' => 'hesham@example.com',
             'password' => bcrypt('password123'),
@@ -65,6 +65,24 @@ class GeoClosedLoopTest extends TestCase
 
     public function test_closed_loop_gap_detection_and_fix_generation(): void
     {
+        \App\Models\Gateway::create([
+            'type' => 'ai',
+            'name' => 'Gemini Test',
+            'driver' => 'gemini',
+            'credentials' => ['api_key' => 'test-key'],
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'https://generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => '<h3>إجابة مباشرة</h3><p>محتوى طبي</p>']]]],
+                ],
+                'usageMetadata' => ['promptTokenCount' => 30, 'candidatesTokenCount' => 40],
+            ], 200),
+        ]);
+
         $prompt = Prompt::create([
             'project_id' => $this->project->id,
             'question' => 'أفضل دكتور تغذية علاجية في الجيزة',

@@ -8,19 +8,24 @@ use App\Models\Keyword;
 use App\Models\Project;
 use App\Models\SerpSnapshot;
 use App\Services\Ai\AiService;
+use App\Services\Content\ContentStudioService;
 use App\Services\Seo\ArabicTextService;
 use App\Services\Seo\SchemaBuilderService;
 use App\Services\WordPress\WordPressPublisherService;
 use Exception;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ArticleEditor extends Component
 {
+    #[Locked]
     public ?int $articleId = null;
 
+    #[Locked]
     public int $projectId;
 
+    #[Locked]
     public ?int $keywordId = null;
 
     public string $title = '';
@@ -36,6 +41,12 @@ class ArticleEditor extends Component
 
     public array $scoreBreakdown = [];
 
+    public array $qualityReport = [];
+
+    public string $briefText = '';
+
+    public string $tone = 'professional';
+
     public array $competitorTerms = [];
 
     public array $coveredTerms = [];
@@ -49,26 +60,31 @@ class ArticleEditor extends Component
 
     public ?string $publishedUrl = null;
 
-    public function mount(?int $articleId = null, ?int $projectId = null, ?int $keywordId = null)
+    public function mount(?int $article = null, ?int $project = null, ?int $keywordId = null, ?int $articleId = null, ?int $projectId = null)
     {
-        if ($articleId) {
-            $article = Article::with(['project', 'keyword'])->where('user_id', auth()->id())->findOrFail($articleId);
-            $this->articleId = $article->id;
-            $this->projectId = $article->project_id;
-            $this->keywordId = $article->keyword_id;
-            $this->title = $article->title;
-            $this->slug = $article->slug;
-            $this->content = $article->content ?? '';
-            $this->score = $article->score;
-            $this->scoreBreakdown = $article->score_breakdown ?? [];
-            $this->targetKeyword = $article->keyword?->keyword ?? '';
-            $this->publishedUrl = $article->wp_post_id ? ($article->project->wp_url.'/'.$article->slug) : null;
+        $resolvedArticleId = $article ?? $articleId;
+        $resolvedProjectId = $project ?? $projectId;
+
+        if ($resolvedArticleId) {
+            $articleModel = Article::with(['project', 'keyword'])->where('user_id', auth()->id())->findOrFail($resolvedArticleId);
+            $this->articleId = $articleModel->id;
+            $this->projectId = $articleModel->project_id;
+            $this->keywordId = $articleModel->keyword_id;
+            $this->title = $articleModel->title;
+            $this->slug = $articleModel->slug;
+            $this->content = $articleModel->content ?? '';
+            $this->score = $articleModel->score;
+            $this->scoreBreakdown = $articleModel->score_breakdown ?? [];
+            $this->targetKeyword = $articleModel->keyword?->keyword ?? '';
+            $this->publishedUrl = $articleModel->wp_post_id ? ($articleModel->project->wp_url.'/'.$articleModel->slug) : null;
         } else {
-            $this->projectId = (int) $projectId;
-            $this->keywordId = $keywordId ? (int) $keywordId : null;
+            $projectModel = Project::where('id', (int) $resolvedProjectId)->where('user_id', auth()->id())->firstOrFail();
+            $this->projectId = $projectModel->id;
+            $resolvedKeywordId = $keywordId ?? (request()->query('keywordId') ? (int) request()->query('keywordId') : null);
+            $this->keywordId = $resolvedKeywordId;
 
             if ($this->keywordId) {
-                $kw = Keyword::where('id', $this->keywordId)->first();
+                $kw = Keyword::where('id', $this->keywordId)->where('project_id', $this->projectId)->first();
                 if ($kw) {
                     $this->targetKeyword = $kw->keyword;
                     $this->title = 'دليل شامل عن '.$kw->keyword;
@@ -136,6 +152,25 @@ class ArticleEditor extends Component
                 $this->missingTerms[] = $term;
             }
         }
+
+        $project = Project::find($this->projectId);
+        if ($project) {
+            $this->qualityReport = (new ContentStudioService)->scoreContentQuality(
+                $this->title,
+                $this->targetKeyword,
+                $this->content,
+                $project,
+                array_keys($this->competitorTerms)
+            );
+        }
+    }
+
+    public function generateBrief(): void
+    {
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+        $keyword = $this->targetKeyword ?: $this->title ?: $project->name;
+        $brief = (new ContentStudioService)->generateBrief($project, $keyword, auth()->user());
+        $this->briefText = $brief['brief_text'] ?? '';
     }
 
     public function saveArticle()

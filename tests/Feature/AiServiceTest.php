@@ -29,7 +29,7 @@ class AiServiceTest extends TestCase
 
         Setting::set('exchange_rate_usd_egp', 50.00);
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'Sara Client',
             'email' => 'sara@example.com',
             'password' => bcrypt('secret123'),
@@ -93,7 +93,7 @@ class AiServiceTest extends TestCase
             'is_default' => true,
         ]);
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'Zero Balance User',
             'email' => 'zero@example.com',
             'password' => bcrypt('secret123'),

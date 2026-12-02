@@ -16,8 +16,6 @@ class HealthTest extends TestCase
                 'status',
                 'database',
                 'cache',
-                'php',
-                'laravel',
                 'timestamp',
             ]);
     }

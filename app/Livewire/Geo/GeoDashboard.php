@@ -5,12 +5,15 @@ namespace App\Livewire\Geo;
 use App\Models\GeoFix;
 use App\Models\Project;
 use App\Models\Prompt;
+use App\Services\Geo\GeoAnalyticsService;
 use App\Services\Geo\GeoClosedLoopService;
 use App\Services\Geo\GeoMonitorService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class GeoDashboard extends Component
 {
+    #[Locked]
     public int $projectId;
 
     public string $newQuestion = '';
@@ -25,7 +28,11 @@ class GeoDashboard extends Component
 
     public function mount(int $project)
     {
-        $this->projectId = $project;
+        $projectModel = Project::where('id', $project)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $this->projectId = $projectModel->id;
     }
 
     public function addPrompt()
@@ -65,22 +72,49 @@ class GeoDashboard extends Component
         session()->flash('success', "تم فحص السؤال \"{$prompt->question}\" بنجاح عبر محركات الـ AI!");
     }
 
+    public function approveFixNow(int $fixId): void
+    {
+        $fix = GeoFix::with('project')
+            ->where('project_id', $this->projectId)
+            ->where('id', $fixId)
+            ->firstOrFail();
+
+        abort_unless($fix->project && $fix->project->user_id === auth()->id(), 403);
+
+        (new GeoClosedLoopService)->approveFix($fix, auth()->user());
+        session()->flash('success', 'تم اعتماد التعديل للمراجعة البشرية بنجاح.');
+    }
+
     public function publishFixNow(int $fixId)
     {
         $this->publishingFixId = $fixId;
-        $fix = GeoFix::with(['article', 'project'])->where('id', $fixId)->firstOrFail();
+        $fix = GeoFix::with(['article', 'project'])
+            ->where('project_id', $this->projectId)
+            ->where('id', $fixId)
+            ->firstOrFail();
+
+        abort_unless($fix->project && $fix->project->user_id === auth()->id(), 403);
 
         $closedLoop = new GeoClosedLoopService;
-        $closedLoop->publishFix($fix);
+        $ok = $closedLoop->publishFix($fix, auth()->user());
 
         $this->publishingFixId = null;
-        session()->flash('success', 'تم تطبيق كتلة الإجابة المباشرة ونشر التحديث بنجاح!');
+        if ($ok) {
+            session()->flash('success', 'تم تطبيق كتلة الإجابة المباشرة ونشر التحديث بنجاح!');
+        } else {
+            session()->flash('error', 'فشل النشر الخارجي على WordPress: '.($fix->fresh()->publish_error ?? 'تحقق من إعدادات الربط.'));
+        }
     }
 
     public function retestFixNow(int $fixId)
     {
         $this->retestingFixId = $fixId;
-        $fix = GeoFix::with(['promptRun.prompt', 'project'])->where('id', $fixId)->firstOrFail();
+        $fix = GeoFix::with(['promptRun.prompt', 'project'])
+            ->where('project_id', $this->projectId)
+            ->where('id', $fixId)
+            ->firstOrFail();
+
+        abort_unless($fix->project && $fix->project->user_id === auth()->id(), 403);
 
         $closedLoop = new GeoClosedLoopService;
         $res = $closedLoop->retestFix($fix);
@@ -120,6 +154,7 @@ class GeoDashboard extends Component
         }
 
         $citationRate = $totalRunsCount > 0 ? round(($citedRunsCount / $totalRunsCount) * 100) : 0;
+        $geoAnalytics = (new GeoAnalyticsService)->getProjectAnalytics($project);
 
         return view('livewire.geo.geo-dashboard', [
             'project' => $project,
@@ -127,6 +162,7 @@ class GeoDashboard extends Component
             'fixes' => $fixes,
             'citationRate' => $citationRate,
             'totalPrompts' => $prompts->count(),
+            'geoAnalytics' => $geoAnalytics,
         ])->layout('layouts.app', ['title' => 'رصد محركات الذكاء الاصطناعي (GEO)']);
     }
 }

@@ -11,7 +11,15 @@
 
     <style>
         body { font-family: 'Cairo', sans-serif; }
+        html.eyes-light body { background-color: #f8fafc; color: #0f172a; }
+        html.eyes-light header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html.eyes-light footer { border-color: #e2e8f0; color: #475569; }
     </style>
+    <script>
+        if (localStorage.getItem('eyes_theme') === 'light') {
+            document.documentElement.classList.add('eyes-light');
+        }
+    </script>
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -19,8 +27,29 @@
     @livewireStyles
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
-    <!-- Super Admin Impersonation Alert Banner -->
-    @if (session('impersonating_admin_id') && auth()->check())
+    <!-- Super Admin Customer Simulation Banner (Isolated Session) -->
+    @if (auth()->check() && auth()->user()->isSimulatingCustomer())
+        @php
+            $simState = app(\App\Services\Access\EntitlementService::class)->getSimulationState(auth()->user());
+        @endphp
+        <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-3 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg">🧪</span>
+                <span>أنت الآن في وضع <strong>محاكاة العميل (Customer Simulation Mode)</strong> — الباقة: <code class="bg-black/30 px-2 py-0.5 rounded text-amber-200">{{ $simState['plan_name'] ?? 'Free' }}</code> — الرصيد المحاكى: {{ $simState['simulated_credits'] ?? 0 }} نقطة (بيانات معزولة).</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('admin.testing-lab') }}" class="text-xs sm:text-sm bg-white/20 hover:bg-white/30 text-white px-3.5 py-1.5 rounded-xl transition">
+                    🧪 مختبر المالك
+                </a>
+                <form action="{{ route('admin.mode.exit-simulation') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="bg-white text-slate-950 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black hover:bg-amber-100 transition shadow cursor-pointer">
+                        👑 العودة لوضع المالك غير المحدود
+                    </button>
+                </form>
+            </div>
+        </div>
+    @elseif (session('impersonating_admin_id') && auth()->check())
         <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 text-white px-6 py-3 text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl sticky top-0 z-[60]">
             <div class="flex items-center gap-2.5">
                 <span class="text-lg animate-bounce">👤</span>
@@ -41,7 +70,8 @@
     @endif
 
     <!-- Navbar -->
-    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50">
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50"
+            x-data="{ mobileNav: false, isLight: document.documentElement.classList.contains('eyes-light'), toggleTheme() { this.isLight = !this.isLight; document.documentElement.classList.toggle('eyes-light', this.isLight); localStorage.setItem('eyes_theme', this.isLight ? 'light' : 'dark'); } }">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-8">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
@@ -68,8 +98,14 @@
                         💳 الباقات والأسعار
                     </a>
                     @if (auth()->user()?->is_admin)
-                        <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.*') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
-                            ⚙️ إدارة البوابات (Admin)
+                        <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl text-cyan-300 hover:text-white hover:bg-cyan-500/10 transition {{ request()->routeIs('admin.dashboard') ? 'bg-cyan-500/10 text-cyan-200 border border-cyan-500/20' : '' }}">
+                            🛡️ الإدارة
+                        </a>
+                        <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.gateways') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
+                            ⚙️ البوابات
+                        </a>
+                        <a href="{{ route('admin.testing-lab') }}" class="px-3.5 py-2 rounded-xl text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 transition {{ request()->routeIs('admin.testing-lab') ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : '' }}">
+                            🧪 مختبر المالك
                         </a>
                     @endif
                 </nav>
@@ -77,15 +113,30 @@
 
             <!-- User Credits & Profile -->
             <div class="flex items-center gap-3">
+                <button type="button" @click="toggleTheme()" title="تبديل الوضع الليلي / النهاري"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+                    <span x-show="!isLight">☀️</span>
+                    <span x-show="isLight" x-cloak>🌙</span>
+                </button>
+                <button type="button" @click="mobileNav = !mobileNav" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-sm cursor-pointer" aria-label="القائمة">
+                    ☰
+                </button>
                 @auth
-                    <!-- AI Credits Balance & Top-up -->
-                    <div class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 px-4 py-2 rounded-full text-xs sm:text-sm">
-                        <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
-                        <span class="font-black text-white text-base">{{ auth()->user()->ai_credits_balance }}</span>
-                        <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-0.5 rounded-full text-xs transition">
-                            + شحن
-                        </a>
-                    </div>
+                    @if (auth()->user()->isOwnerUnlimited())
+                        <!-- Super Admin Unlimited Mode Badge (No Paywall / No Top-up CTA) -->
+                        <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 px-4 py-2 rounded-full text-xs sm:text-sm">
+                            <span class="text-emerald-300 font-black">👑 وضع المالك: غير محدود</span>
+                        </div>
+                    @else
+                        <!-- Customer / Simulation AI Credits Balance & Top-up -->
+                        <div class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 px-4 py-2 rounded-full text-xs sm:text-sm">
+                            <span class="text-indigo-400 font-bold">نقاط الـ AI:</span>
+                            <span class="font-black text-white text-base">{{ auth()->user()->ai_credits_balance }}</span>
+                            <a href="{{ route('pricing') }}" title="شحن رصيد إضافي" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-2.5 py-0.5 rounded-full text-xs transition">
+                                + شحن
+                            </a>
+                        </div>
+                    @endif
 
                     @if (auth()->user()?->is_admin)
                         <form action="{{ route('admin.switch-to-client') }}" method="POST" class="hidden sm:inline">
@@ -116,21 +167,6 @@
                             </button>
                         </form>
                     </div>
-                            <div class="text-xs font-bold text-white flex items-center gap-1.5 justify-end">
-                                <span>{{ auth()->user()->name }}</span>
-                                @if (auth()->user()?->is_admin)
-                                    <span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-black">Admin</span>
-                                @endif
-                            </div>
-                            <div class="text-[11px] text-slate-400">{{ auth()->user()->email }}</div>
-                        </div>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" title="تسجيل الخروج" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700/60 transition text-xs">
-                                خروج
-                            </button>
-                        </form>
-                    </div>
                 @else
                     <a href="{{ route('login') }}" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-2 rounded-xl transition">
                         تسجيل الدخول
@@ -140,6 +176,19 @@
                     </a>
                 @endauth
             </div>
+        </div>
+
+        <!-- Mobile Responsive Navigation Drawer -->
+        <div x-show="mobileNav" x-cloak class="md:hidden border-t border-slate-800 bg-slate-900 px-6 py-4 space-y-2 text-sm font-bold text-slate-300">
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">🏠 الموقع الرئيسي</a>
+            <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">🌐 مشاريعي</a>
+            <a href="{{ route('articles.index') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">✍️ استوديو المحتوى</a>
+            <a href="{{ route('public.analytics') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">📊 تحليل الموقع</a>
+            <a href="{{ route('pricing') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">💳 الباقات والاشتراك</a>
+            @if (auth()->user()?->is_admin)
+                <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl text-cyan-300 hover:bg-slate-800">🛡️ لوحة الإدارة</a>
+                <a href="{{ route('admin.testing-lab') }}" class="block px-3 py-2 rounded-xl text-emerald-300 hover:bg-slate-800">🧪 مختبر المالك</a>
+            @endif
         </div>
     </header>
 
@@ -164,13 +213,13 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+    <footer class="border-t border-slate-900 py-6 text-center text-sm text-slate-400">
         <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p>© {{ date('Y') }} Eyes — منصة السيو والـ GEO العربية الذكية.</p>
             <div class="flex items-center gap-4">
-                <a href="/health" target="_blank" class="text-emerald-400 hover:underline">حالة النظام</a>
-                <span>•</span>
-                <a href="https://github.com/zokmzokm/ai.egdr" target="_blank" class="hover:text-slate-300">GitHub</a>
+                <a href="{{ route('public.analytics') }}" class="hover:text-white transition">تحليلات الموقع</a>
+                <span class="text-slate-600">•</span>
+                <a href="{{ route('pricing') }}" class="hover:text-white transition">الباقات والأسعار</a>
             </div>
         </div>
     </footer>
