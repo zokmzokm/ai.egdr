@@ -68,7 +68,7 @@ class GeminiAiProvider implements AiProvider
 
         foreach ($candidateModels as $cm) {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-            $response = Http::withoutVerifying()->timeout(30)->post($url, $payload);
+            $response = Http::timeout(30)->post($url, $payload);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -136,7 +136,7 @@ class GeminiAiProvider implements AiProvider
         $lastError = null;
         foreach ($candidateModels as $cm) {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-            $response = Http::withoutVerifying()->timeout(30)->post($url, $payloadWithTool);
+            $response = Http::timeout(30)->post($url, $payloadWithTool);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -160,7 +160,7 @@ class GeminiAiProvider implements AiProvider
 
             foreach ($candidateModels as $cm) {
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$cm}:generateContent?key={$this->apiKey}";
-                $response = Http::withoutVerifying()->timeout(30)->post($url, $payloadDirect);
+                $response = Http::timeout(30)->post($url, $payloadDirect);
 
                 if ($response->successful()) {
                     $data = $response->json();

@@ -86,6 +86,16 @@ class PublicAnalyticsDashboard extends Component
 
         $this->scanError = null;
         $clean = $this->cleanDomain($this->domain);
+
+        try {
+            \App\Services\Security\UrlSafetyValidator::assertSafeExternalUrl($clean);
+        } catch (\InvalidArgumentException $e) {
+            $this->scanError = $e->getMessage();
+            $this->addError('domain', $e->getMessage());
+
+            return;
+        }
+
         $this->domain = $clean;
         $this->hasRunLiveScan = true;
 

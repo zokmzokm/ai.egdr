@@ -80,22 +80,32 @@ class PaymentWebhookController extends Controller
 
     /**
      * Return URL after Fawaterak hosted checkout completes.
+     * Never activates a subscription solely from redirect query parameters.
      */
     public function fawaterakCallback(Request $request): RedirectResponse
     {
         $invoiceId = $request->query('invoice_id');
-        $status = $request->query('status', 'success');
+        $status = $request->query('status', 'pending');
 
         if ($status === 'success' && $invoiceId) {
             $payment = Payment::where('gateway', 'fawaterak')
                 ->where('gateway_ref', $invoiceId)
                 ->first();
 
-            if ($payment && $payment->status !== 'paid') {
-                PaymobService::fulfillSubscription($payment);
+            if ($payment && $payment->status === 'paid') {
+                session()->flash('success', '🎉 تم استلام وسداد اشتراكك عبر فواتيرك بنجاح! تم شحن نقاط الذكاء الاصطناعي وتفعيل خطتك.');
+            } elseif ($payment) {
+                $fawaterak = new FawaterakService;
+                $verified = $fawaterak->verifyWebhook(['invoice_id' => $invoiceId, 'status' => $status]);
+                if ($verified['verified'] && $verified['status'] === 'paid') {
+                    PaymobService::fulfillSubscription($payment);
+                    session()->flash('success', '🎉 تم التحقق من سداد اشتراكك عبر فواتيرك وتفعيل خطتك بنجاح!');
+                } else {
+                    session()->flash('info', '⏳ تم استلام طلب الدفع، وجاري تأكيد العملية من بوابة فواتيرك.');
+                }
+            } else {
+                session()->flash('error', 'لم يتم العثور على سجل الدفع المطلوب.');
             }
-
-            session()->flash('success', '🎉 تم استلام وسداد اشتراكك عبر فواتيرك بنجاح! تم شحن نقاط الذكاء الاصطناعي وتفعيل خطتك.');
         } else {
             session()->flash('error', 'تم إلغاء عملية الدفع أو لم تكتمل.');
         }
@@ -108,6 +118,8 @@ class PaymentWebhookController extends Controller
      */
     public function mockCheckout(Request $request): Response|RedirectResponse
     {
+        abort_if(app()->isProduction(), 404);
+
         $gateway = $request->query('gateway', 'fawaterak');
         $amount = $request->query('amount', 99);
         $invoiceId = $request->query('invoice_id', 'mock_'.rand(100000, 999999));

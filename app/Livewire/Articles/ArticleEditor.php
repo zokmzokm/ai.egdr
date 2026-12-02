@@ -13,14 +13,18 @@ use App\Services\Seo\SchemaBuilderService;
 use App\Services\WordPress\WordPressPublisherService;
 use Exception;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ArticleEditor extends Component
 {
+    #[Locked]
     public ?int $articleId = null;
 
+    #[Locked]
     public int $projectId;
 
+    #[Locked]
     public ?int $keywordId = null;
 
     public string $title = '';

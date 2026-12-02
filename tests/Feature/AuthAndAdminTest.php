@@ -67,7 +67,7 @@ class AuthAndAdminTest extends TestCase
 
     public function test_admin_can_access_and_save_gateway_via_livewire(): void
     {
-        $admin = User::create([
+        $admin = User::factory()->create([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'password' => bcrypt('secret123'),

@@ -8,12 +8,14 @@ use App\Models\SerpResult;
 use App\Models\SerpSnapshot;
 use App\Services\Access\QuotaService;
 use App\Services\Serp\SerpService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ProjectsManager extends Component
 {
     public $showCreateModal = false;
 
+    #[Locked]
     public $selectedProjectId = null;
 
     // New project fields
@@ -78,7 +80,8 @@ class ProjectsManager extends Component
 
     public function selectProject(int $id)
     {
-        $this->selectedProjectId = $id;
+        $project = Project::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+        $this->selectedProjectId = $project->id;
         $this->serpAnalysis = null;
     }
 
@@ -127,6 +130,7 @@ class ProjectsManager extends Component
     public function analyzeKeyword(int $keywordId)
     {
         $keyword = Keyword::with('project')->findOrFail($keywordId);
+        abort_unless($keyword->project && $keyword->project->user_id === auth()->id(), 403);
         $this->analyzingKeywordId = $keywordId;
 
         $serpService = new SerpService;

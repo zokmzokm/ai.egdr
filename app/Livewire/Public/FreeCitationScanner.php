@@ -166,6 +166,8 @@ class FreeCitationScanner extends Component
 
     public function resetAttempts()
     {
+        abort_unless(auth()->user()?->is_admin, 403);
+
         $ip = request()->ip() ?: '127.0.0.1';
         RateLimiter::clear('free-scanner:'.$ip);
         $this->errorMessage = null;
@@ -194,16 +196,19 @@ class FreeCitationScanner extends Component
                 'customerPhone' => 'required|string|min:10',
             ]);
 
-            // Register or find user
-            $user = User::firstOrCreate(
-                ['email' => $this->customerEmail],
-                [
-                    'name' => $this->customerName,
-                    'phone' => $this->customerPhone,
-                    'password' => bcrypt('eyes'.rand(100000, 999999)),
-                    'ai_credits_balance' => 10,
-                ]
-            );
+            if (User::where('email', $this->customerEmail)->exists()) {
+                $this->addError('customerEmail', 'هذا البريد الإلكتروني مسجل بالفعل. يرجى تسجيل الدخول أولاً بكلمة المرور للمتابعة.');
+
+                return;
+            }
+
+            $user = User::create([
+                'name' => $this->customerName,
+                'email' => $this->customerEmail,
+                'phone' => $this->customerPhone,
+                'password' => bcrypt(\Illuminate\Support\Str::random(24)),
+            ]);
+            $user->forceFill(['ai_credits_balance' => 10])->save();
             auth()->login($user);
         }
 

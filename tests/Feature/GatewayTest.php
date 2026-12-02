@@ -42,7 +42,7 @@ class GatewayTest extends TestCase
 
     public function test_user_ai_credits_deduction(): void
     {
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'Ahmed Test',
             'email' => 'ahmed@example.com',
             'password' => bcrypt('secret123'),

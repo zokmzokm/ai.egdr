@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -124,8 +125,8 @@ class PaymobService implements PaymentGateway
         $success = ($obj['success'] ?? false) === true;
         $orderId = $obj['order']['id'] ?? ($obj['order_id'] ?? null);
 
-        // Calculate and verify HMAC if secret configured
-        $verified = true;
+        // Calculate and verify HMAC strictly (fail-closed)
+        $verified = false;
         if (! empty($this->hmacSecret) && ! empty($signature)) {
             $concatenated = ($obj['amount_cents'] ?? '').
                             ($obj['created_at'] ?? '').
@@ -161,33 +162,38 @@ class PaymobService implements PaymentGateway
     }
 
     /**
-     * Complete payment activation for a user and plan.
+     * Complete payment activation for a user and plan atomically and idempotently.
      */
     public static function fulfillSubscription(Payment $payment): void
     {
-        $payment->status = 'paid';
-        $payment->paid_at = now();
-        $payment->save();
+        DB::transaction(function () use ($payment) {
+            $lockedPayment = Payment::where('id', $payment->id)->lockForUpdate()->first();
+            if (! $lockedPayment || $lockedPayment->status === 'paid') {
+                return;
+            }
 
-        $user = $payment->user;
-        $plan = $payment->plan;
+            $lockedPayment->status = 'paid';
+            $lockedPayment->paid_at = now();
+            $lockedPayment->save();
 
-        if ($plan && $user) {
-            // Create or extend subscription
-            $subscription = Subscription::create([
-                'user_id' => $user->id,
-                'plan_id' => $plan->id,
-                'status' => 'active',
-                'starts_at' => now(),
-                'ends_at' => now()->addDays($plan->billing_cycle_days ?: 30),
-                'auto_renew' => true,
-            ]);
+            $user = $lockedPayment->user;
+            $plan = $lockedPayment->plan;
 
-            $payment->subscription_id = $subscription->id;
-            $payment->save();
+            if ($plan && $user) {
+                $subscription = Subscription::create([
+                    'user_id' => $user->id,
+                    'plan_id' => $plan->id,
+                    'status' => 'active',
+                    'starts_at' => now(),
+                    'ends_at' => now()->addDays($plan->billing_cycle_days ?: 30),
+                    'auto_renew' => true,
+                ]);
 
-            // Credit user with plan AI credits
-            $user->increment('ai_credits_balance', $plan->ai_credits_limit);
-        }
+                $lockedPayment->subscription_id = $subscription->id;
+                $lockedPayment->save();
+
+                $user->increment('ai_credits_balance', $plan->ai_credits_limit);
+            }
+        });
     }
 }

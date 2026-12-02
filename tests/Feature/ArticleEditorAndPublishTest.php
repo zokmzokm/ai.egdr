@@ -29,7 +29,7 @@ class ArticleEditorAndPublishTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::create([
+        $this->user = User::factory()->create([
             'name' => 'Dr. Ahmed',
             'email' => 'ahmed.doc@example.com',
             'password' => bcrypt('password123'),

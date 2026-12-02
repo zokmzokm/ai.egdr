@@ -28,7 +28,7 @@ class GeoClosedLoopTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::create([
+        $this->user = User::factory()->create([
             'name' => 'Dr. Hesham',
             'email' => 'hesham@example.com',
             'password' => bcrypt('password123'),

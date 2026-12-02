@@ -178,12 +178,12 @@ class FawaterakService implements PaymentGateway
                     }
                 }
             } catch (\Exception $e) {
-                // If API call fails but status is paid, proceed with caution or fallback
-                $verified = $isPaid;
+                // Fail-closed: never accept unverified payment if gateway verification fails
+                $verified = false;
             }
         } else {
-            // Test / local environment fallback
-            $verified = $isPaid;
+            // Fail-closed in production; allow local/testing without live token
+            $verified = ! app()->isProduction() && $isPaid;
         }
 
         return [

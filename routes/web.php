@@ -33,16 +33,15 @@ Route::get('/pricing', PricingPlans::class)->name('pricing');
 // Public Pre-Subscription Analytics & Transactions Dashboard
 Route::get('/analytics', PublicAnalyticsDashboard::class)->name('public.analytics');
 
-// Health check endpoint for host verification & uptime monitoring
+// Health check endpoint for host verification & uptime monitoring (no internal versions or raw errors leaked)
 Route::get('/health', function () {
     $dbOk = false;
-    $dbError = null;
 
     try {
         DB::connection()->getPdo();
         $dbOk = true;
     } catch (Throwable $e) {
-        $dbError = $e->getMessage();
+        $dbOk = false;
     }
 
     $cacheOk = false;
@@ -50,7 +49,7 @@ Route::get('/health', function () {
         Cache::put('health_check', true, 10);
         $cacheOk = Cache::get('health_check') === true;
     } catch (Throwable $e) {
-        // Cache error
+        $cacheOk = false;
     }
 
     $status = $dbOk && $cacheOk ? 'healthy' : 'degraded';
@@ -58,10 +57,8 @@ Route::get('/health', function () {
     return response()->json([
         'app' => 'Eyes',
         'status' => $status,
-        'database' => $dbOk ? 'connected' : 'error: '.$dbError,
+        'database' => $dbOk ? 'connected' : 'error',
         'cache' => $cacheOk ? 'working' : 'error',
-        'php' => PHP_VERSION,
-        'laravel' => app()->version(),
         'timestamp' => now()->toIso8601String(),
     ], $status === 'healthy' ? 200 : 503);
 });

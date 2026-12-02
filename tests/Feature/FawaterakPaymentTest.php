@@ -99,7 +99,7 @@ class FawaterakPaymentTest extends TestCase
         Plan::seedDefaultPlans();
         $plan = Plan::where('slug', 'pro')->first();
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'عمرو دياب',
             'email' => 'amr@example.com',
             'password' => bcrypt('password123'),
@@ -127,7 +127,7 @@ class FawaterakPaymentTest extends TestCase
         Plan::seedDefaultPlans();
         $plan = Plan::where('slug', 'basic')->first();
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'طارق يحيى',
             'email' => 'tarek@example.com',
             'password' => bcrypt('password123'),
@@ -169,7 +169,7 @@ class FawaterakPaymentTest extends TestCase
         Plan::seedDefaultPlans();
         $plan = Plan::where('slug', 'pro')->first();
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'محمد صلاح',
             'email' => 'salah@example.com',
             'password' => bcrypt('password123'),

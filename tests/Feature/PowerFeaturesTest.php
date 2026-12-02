@@ -124,7 +124,7 @@ class PowerFeaturesTest extends TestCase
         Plan::seedDefaultPlans();
         $plan = Plan::where('slug', 'basic')->first();
 
-        $user = User::create([
+        $user = User::factory()->create([
             'name' => 'Kareem Subscriber',
             'email' => 'kareem@example.com',
             'password' => bcrypt('password123'),
@@ -173,20 +173,47 @@ class PowerFeaturesTest extends TestCase
 
     public function test_paymob_hmac_webhook_verification(): void
     {
+        $hmacSecret = 'secret_hmac_123';
         $paymob = new PaymobService(
-            credentials: ['api_key' => 'fake_key', 'api_secret' => 'secret_hmac_123']
+            credentials: ['api_key' => 'fake_key', 'hmac_secret' => $hmacSecret]
         );
 
-        $payload = [
-            'obj' => [
-                'id' => 123456,
-                'amount_cents' => 9900,
-                'success' => true,
-                'order' => ['id' => 888],
-            ],
+        $obj = [
+            'id' => 123456,
+            'amount_cents' => 9900,
+            'success' => true,
+            'order' => ['id' => 888],
         ];
+        $payload = ['obj' => $obj];
 
-        $verification = $paymob->verifyWebhook($payload, null);
+        // Null signature must fail closed
+        $unverified = $paymob->verifyWebhook($payload, null);
+        $this->assertFalse($unverified['verified']);
+
+        // Valid Paymob HMAC signature passes
+        $concatenated = ($obj['amount_cents'] ?? '').
+            ($obj['created_at'] ?? '').
+            ($obj['currency'] ?? '').
+            ($obj['error_occured'] ?? '').
+            ($obj['has_parent_transaction'] ?? '').
+            ($obj['id'] ?? '').
+            ($obj['integration_id'] ?? '').
+            ($obj['is_3d_secure'] ?? '').
+            ($obj['is_auth'] ?? '').
+            ($obj['is_capture'] ?? '').
+            ($obj['is_refunded'] ?? '').
+            ($obj['is_standalone_payment'] ?? '').
+            ($obj['is_voided'] ?? '').
+            ($obj['order']['id'] ?? '').
+            ($obj['owner'] ?? '').
+            ($obj['pending'] ?? '').
+            ($obj['source_data']['pan'] ?? '').
+            ($obj['source_data']['sub_type'] ?? '').
+            ($obj['source_data']['type'] ?? '').
+            ($obj['success'] ?? '');
+        $validHmac = hash_hmac('sha512', $concatenated, $hmacSecret);
+
+        $verification = $paymob->verifyWebhook($payload, $validHmac);
         $this->assertTrue($verification['verified']);
         $this->assertEquals('888', $verification['payment_id']);
     }

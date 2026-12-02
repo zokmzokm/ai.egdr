@@ -7,10 +7,12 @@ use App\Models\Project;
 use App\Models\Prompt;
 use App\Services\Geo\GeoClosedLoopService;
 use App\Services\Geo\GeoMonitorService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class GeoDashboard extends Component
 {
+    #[Locked]
     public int $projectId;
 
     public string $newQuestion = '';
@@ -25,7 +27,11 @@ class GeoDashboard extends Component
 
     public function mount(int $project)
     {
-        $this->projectId = $project;
+        $projectModel = Project::where('id', $project)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        $this->projectId = $projectModel->id;
     }
 
     public function addPrompt()
@@ -68,7 +74,12 @@ class GeoDashboard extends Component
     public function publishFixNow(int $fixId)
     {
         $this->publishingFixId = $fixId;
-        $fix = GeoFix::with(['article', 'project'])->where('id', $fixId)->firstOrFail();
+        $fix = GeoFix::with(['article', 'project'])
+            ->where('project_id', $this->projectId)
+            ->where('id', $fixId)
+            ->firstOrFail();
+
+        abort_unless($fix->project && $fix->project->user_id === auth()->id(), 403);
 
         $closedLoop = new GeoClosedLoopService;
         $closedLoop->publishFix($fix);
@@ -80,7 +91,12 @@ class GeoDashboard extends Component
     public function retestFixNow(int $fixId)
     {
         $this->retestingFixId = $fixId;
-        $fix = GeoFix::with(['promptRun.prompt', 'project'])->where('id', $fixId)->firstOrFail();
+        $fix = GeoFix::with(['promptRun.prompt', 'project'])
+            ->where('project_id', $this->projectId)
+            ->where('id', $fixId)
+            ->firstOrFail();
+
+        abort_unless($fix->project && $fix->project->user_id === auth()->id(), 403);
 
         $closedLoop = new GeoClosedLoopService;
         $res = $closedLoop->retestFix($fix);
