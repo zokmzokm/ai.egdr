@@ -8,6 +8,7 @@ use App\Livewire\Articles\ArticleEditor;
 use App\Livewire\Articles\ArticlesManager;
 use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
+use App\Livewire\Projects\AutopilotCenter;
 use App\Livewire\Projects\ProjectsManager;
 use App\Livewire\Projects\RankTrackerDashboard;
 use App\Livewire\Projects\SeoIntelligenceDashboard;
@@ -114,6 +115,9 @@ Route::middleware('auth')->group(function () {
 
     // SEO Intelligence Suite Route
     Route::get('/projects/{project}/seo', SeoIntelligenceDashboard::class)->name('projects.seo');
+
+    // Eyes Autopilot Route
+    Route::get('/projects/{project}/autopilot', AutopilotCenter::class)->name('projects.autopilot');
 
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {

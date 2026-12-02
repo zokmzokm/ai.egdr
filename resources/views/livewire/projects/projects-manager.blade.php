@@ -184,6 +184,11 @@
                                 <span>🔎</span>
                                 <span>ذكاء السيو</span>
                             </a>
+                            <a href="{{ route('projects.autopilot', ['project' => $selectedProject->id]) }}"
+                                class="bg-amber-600/20 hover:bg-amber-600 text-amber-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-amber-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>🤖</span>
+                                <span>Autopilot</span>
+                            </a>
                         </div>
                     </div>
 
