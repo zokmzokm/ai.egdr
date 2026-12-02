@@ -8,6 +8,7 @@ use App\Models\Keyword;
 use App\Models\Project;
 use App\Models\SerpSnapshot;
 use App\Services\Ai\AiService;
+use App\Services\Content\ContentStudioService;
 use App\Services\Seo\ArabicTextService;
 use App\Services\Seo\SchemaBuilderService;
 use App\Services\WordPress\WordPressPublisherService;
@@ -39,6 +40,12 @@ class ArticleEditor extends Component
     public int $score = 0;
 
     public array $scoreBreakdown = [];
+
+    public array $qualityReport = [];
+
+    public string $briefText = '';
+
+    public string $tone = 'professional';
 
     public array $competitorTerms = [];
 
@@ -145,6 +152,25 @@ class ArticleEditor extends Component
                 $this->missingTerms[] = $term;
             }
         }
+
+        $project = Project::find($this->projectId);
+        if ($project) {
+            $this->qualityReport = (new ContentStudioService)->scoreContentQuality(
+                $this->title,
+                $this->targetKeyword,
+                $this->content,
+                $project,
+                array_keys($this->competitorTerms)
+            );
+        }
+    }
+
+    public function generateBrief(): void
+    {
+        $project = Project::where('id', $this->projectId)->where('user_id', auth()->id())->firstOrFail();
+        $keyword = $this->targetKeyword ?: $this->title ?: $project->name;
+        $brief = (new ContentStudioService)->generateBrief($project, $keyword, auth()->user());
+        $this->briefText = $brief['brief_text'] ?? '';
     }
 
     public function saveArticle()
