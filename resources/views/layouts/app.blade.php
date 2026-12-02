@@ -89,6 +89,9 @@
                         💳 الباقات والأسعار
                     </a>
                     @if (auth()->user()?->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl text-cyan-300 hover:text-white hover:bg-cyan-500/10 transition {{ request()->routeIs('admin.dashboard') ? 'bg-cyan-500/10 text-cyan-200 border border-cyan-500/20' : '' }}">
+                            🛡️ الإدارة
+                        </a>
                         <a href="{{ route('admin.gateways') }}" class="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition {{ request()->routeIs('admin.gateways') ? 'bg-amber-500/10 text-amber-300 border border-amber-500/20' : '' }}">
                             ⚙️ البوابات
                         </a>
