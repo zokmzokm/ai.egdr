@@ -10,6 +10,7 @@ use App\Livewire\Billing\PricingPlans;
 use App\Livewire\Geo\GeoDashboard;
 use App\Livewire\Projects\ProjectsManager;
 use App\Livewire\Projects\RankTrackerDashboard;
+use App\Livewire\Projects\SeoIntelligenceDashboard;
 use App\Livewire\Public\PublicAnalyticsDashboard;
 use App\Models\Project;
 use App\Services\Seo\LlmsTxtGeneratorService;
@@ -110,6 +111,9 @@ Route::middleware('auth')->group(function () {
 
     // Rank Tracker Route
     Route::get('/projects/{project}/ranks', RankTrackerDashboard::class)->name('projects.ranks');
+
+    // SEO Intelligence Suite Route
+    Route::get('/projects/{project}/seo', SeoIntelligenceDashboard::class)->name('projects.seo');
 
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {

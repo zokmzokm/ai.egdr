@@ -179,6 +179,11 @@
                                 <span>📊</span>
                                 <span>تتبّع الترتيب</span>
                             </a>
+                            <a href="{{ route('projects.seo', ['project' => $selectedProject->id]) }}"
+                                class="bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-cyan-500/30 transition flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                <span>🔎</span>
+                                <span>ذكاء السيو</span>
+                            </a>
                         </div>
                     </div>
 
