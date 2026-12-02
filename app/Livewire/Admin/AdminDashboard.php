@@ -48,10 +48,16 @@ class AdminDashboard extends Component
         $admin = auth()->user();
         abort_unless($admin?->is_admin, 403);
 
-        $totalUsers = User::count();
-        $activeSubs = Subscription::with('plan')->where('status', 'active')->get();
+        $sandboxIds = User::where('email', 'sandbox-test@eyes.local')->pluck('id');
+        $totalUsers = User::whereNotIn('id', $sandboxIds)->count();
+        $activeSubs = Subscription::with('plan')
+            ->where('status', 'active')
+            ->whereNotIn('user_id', $sandboxIds)
+            ->get();
         $mrrEgp = (float) $activeSubs->sum(fn ($s) => $s->plan?->price_egp ?? 0);
-        $paidRevenueEgp = (float) Payment::where('status', 'paid')->sum('amount_egp');
+        $paidRevenueEgp = (float) Payment::where('status', 'paid')
+            ->whereNotIn('user_id', $sandboxIds)
+            ->sum('amount_egp');
         $spendStats = app(CreditService::class)->getOperationalSpendStats();
         $apiCostEgp = (float) ($spendStats['total_egp'] ?? 0);
         $grossMarginPct = $paidRevenueEgp > 0 ? round((($paidRevenueEgp - $apiCostEgp) / $paidRevenueEgp) * 100, 1) : 100.0;

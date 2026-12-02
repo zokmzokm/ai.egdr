@@ -11,7 +11,7 @@
                 <span>🔎</span>
                 <span>منظومة ذكاء السيو (SEO Intelligence Suite)</span>
             </h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">التدقيق التقني، ذكاء الكلمات العربية، تحليل بنية المنافسين، وفرص Google Search Console.</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">التدقيق التقني، ذكاء الكلمات العربية، وتحليل بنية صفحات المنافسين.</p>
         </div>
 
         <button wire:click="runTechnicalAudit" wire:loading.attr="disabled"
@@ -39,9 +39,11 @@
         <button wire:click="setTab('competitors')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $activeTab === 'competitors' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white' }}">
             ⚔️ تحليل المنافسين
         </button>
-        <button wire:click="setTab('gsc')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $activeTab === 'gsc' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white' }}">
-            📈 Google Search Console
-        </button>
+        @if (!empty(config('services.google.client_id') ?: env('GOOGLE_CLIENT_ID')))
+            <button wire:click="setTab('gsc')" class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer {{ $activeTab === 'gsc' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white' }}">
+                📈 Google Search Console
+            </button>
+        @endif
     </div>
 
     @if ($activeTab === 'technical')

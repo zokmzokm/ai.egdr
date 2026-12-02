@@ -2,8 +2,10 @@
 
 namespace App\Services\Geo;
 
+use App\Models\AiCall;
 use App\Models\Prompt;
 use App\Models\PromptRun;
+use App\Models\Setting;
 use App\Services\Ai\AiService;
 use Exception;
 
@@ -38,6 +40,7 @@ class GeoMonitorService
             ];
 
             try {
+                $startTime = microtime(true);
                 $provider = AiService::resolveProvider($eng);
                 $inspection = $provider->inspectPresence($prompt->question, $targetDomains);
 
@@ -56,6 +59,22 @@ class GeoMonitorService
                     : [];
                 $runData['model'] = $inspection['model'] ?? null;
                 $runData['api_cost_usd'] = (float) ($inspection['cost_usd'] ?? 0);
+
+                $rate = (float) Setting::get('exchange_rate_usd_egp', 50.00);
+                $aiCall = AiCall::create([
+                    'user_id' => $project->user_id,
+                    'provider' => $eng,
+                    'model' => $runData['model'] ?? $eng,
+                    'purpose' => 'geo_presence_scan',
+                    'input_tokens' => 0,
+                    'output_tokens' => 0,
+                    'cost_usd' => $runData['api_cost_usd'],
+                    'cost_egp' => round($runData['api_cost_usd'] * $rate, 4),
+                    'exchange_rate' => $rate,
+                    'duration_ms' => (int) ((microtime(true) - $startTime) * 1000),
+                    'status' => 'success',
+                ]);
+                $runData['ai_call_id'] = $aiCall->id;
             } catch (Exception $e) {
                 $runData['run_status'] = 'failed';
                 $runData['search_mode'] = 'FAILED';

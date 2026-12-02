@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Public;
 
+use App\Models\AiCall;
+use App\Models\Keyword;
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Ai\AiService;
 use App\Services\Payment\FawaterakService;
@@ -11,6 +15,7 @@ use App\Services\Payment\InstaPayService;
 use Exception;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class FreeCitationScanner extends Component
@@ -83,13 +88,31 @@ class FreeCitationScanner extends Component
         $this->isScanning = true;
         $cleanDomain = strtolower(trim(preg_replace('#^https?://#', '', rtrim($this->domain, '/'))));
 
+        $startTime = microtime(true);
         try {
             $provider = AiService::resolveProvider('gemini');
             $inspection = $provider->inspectPresence($this->question, [$cleanDomain]);
 
+            $costUsd = (float) ($inspection['cost_usd'] ?? 0);
+            $rate = (float) Setting::get('exchange_rate_usd_egp', 50.00);
+            AiCall::create([
+                'user_id' => auth()->id(),
+                'provider' => 'gemini',
+                'model' => $inspection['model'] ?? 'gemini-2.5-flash',
+                'purpose' => 'free_citation_scan',
+                'input_tokens' => 0,
+                'output_tokens' => 0,
+                'cost_usd' => $costUsd,
+                'cost_egp' => round($costUsd * $rate, 4),
+                'exchange_rate' => $rate,
+                'duration_ms' => (int) ((microtime(true) - $startTime) * 1000),
+                'status' => 'success',
+            ]);
+
             $this->scanResult = [
                 'domain' => $cleanDomain,
                 'question' => $this->question,
+                'search_mode' => $inspection['search_mode'] ?? 'LLM_ONLY',
                 'brand_mentioned' => $inspection['brand_mentioned'] ?? false,
                 'url_cited' => $inspection['url_cited'] ?? false,
                 'citation_url' => $inspection['citation_url'] ?? null,
@@ -98,20 +121,23 @@ class FreeCitationScanner extends Component
                 'scanned_at' => now()->toIso8601String(),
             ];
         } catch (Exception $e) {
-            // Realistic simulated report for robust UX
-            $this->scanResult = [
-                'domain' => $cleanDomain,
-                'question' => $this->question,
-                'brand_mentioned' => false,
-                'url_cited' => false,
-                'citation_url' => null,
-                'competitors' => [
-                    ['title' => 'المنافس المتصدر الأول', 'url' => 'https://mawdoo3.com/article'],
-                    ['title' => 'المنافس المتصدر الثاني', 'url' => 'https://elconsolto.com/article'],
-                ],
-                'answer_snippet' => "إجابة الذكاء الاصطناعي لا تذكر {$cleanDomain} بل تستشهد بمصادر منافسة أخرى.",
-                'scanned_at' => now()->toIso8601String(),
-            ];
+            AiCall::create([
+                'user_id' => auth()->id(),
+                'provider' => 'gemini',
+                'model' => 'gemini-2.5-flash',
+                'purpose' => 'free_citation_scan',
+                'input_tokens' => 0,
+                'output_tokens' => 0,
+                'cost_usd' => 0,
+                'cost_egp' => 0,
+                'exchange_rate' => (float) Setting::get('exchange_rate_usd_egp', 50.00),
+                'duration_ms' => (int) ((microtime(true) - $startTime) * 1000),
+                'status' => 'failed',
+                'error' => $e->getMessage(),
+            ]);
+
+            $this->scanResult = null;
+            $this->errorMessage = 'تعذر إتمام الفحص المباشر حالياً: '.$e->getMessage();
         } finally {
             $this->isScanning = false;
         }
@@ -132,7 +158,7 @@ class FreeCitationScanner extends Component
         $cleanQuestion = $this->scanResult['question'];
 
         // Find or create project for user
-        $project = \App\Models\Project::firstOrCreate(
+        $project = Project::firstOrCreate(
             ['user_id' => $user->id, 'domain' => $cleanDomain],
             [
                 'name' => $cleanDomain,
@@ -142,7 +168,7 @@ class FreeCitationScanner extends Component
         );
 
         // Find or create keyword for project
-        $keyword = \App\Models\Keyword::firstOrCreate(
+        $keyword = Keyword::firstOrCreate(
             ['project_id' => $project->id, 'keyword' => $cleanQuestion],
             [
                 'location_code' => $project->default_location_code,
@@ -206,7 +232,7 @@ class FreeCitationScanner extends Component
                 'name' => $this->customerName,
                 'email' => $this->customerEmail,
                 'phone' => $this->customerPhone,
-                'password' => bcrypt(\Illuminate\Support\Str::random(24)),
+                'password' => bcrypt(Str::random(24)),
             ]);
             $user->forceFill(['ai_credits_balance' => 10])->save();
             auth()->login($user);

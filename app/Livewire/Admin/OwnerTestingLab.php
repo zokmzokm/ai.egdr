@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Access\CreditService;
 use App\Services\Access\EntitlementService;
 use App\Services\Billing\SaasBillingService;
+use App\Services\Payment\FawaterakService;
 use App\Services\Payment\PaymobService;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -92,16 +93,39 @@ class OwnerTestingLab extends Component
         );
         $beforeCredits = $sandboxUser->ai_credits_balance;
 
+        // Exercise actual payment gateway initiation in isolated test/sandbox mode
+        $gatewayRef = 'SANDBOX-'.Str::upper(Str::random(8));
+        if (! app()->isProduction()) {
+            $gatewayService = $this->sandboxGateway === 'paymob'
+                ? new PaymobService(['api_key' => ''])
+                : new FawaterakService(['api_key' => '']);
+            $init = $gatewayService->initiatePayment((float) $plan->price_egp, [
+                'name' => $sandboxUser->name,
+                'email' => $sandboxUser->email,
+                'phone' => '01000000000',
+            ], ['plan_name' => $plan->name, 'plan_id' => $plan->id]);
+            $gatewayRef = (string) ($init['gateway_ref'] ?? $gatewayRef);
+        }
+
         $payment = Payment::create([
             'user_id' => $sandboxUser->id,
             'plan_id' => $plan->id,
             'gateway' => $this->sandboxGateway,
-            'gateway_ref' => 'SANDBOX-'.Str::upper(Str::random(8)),
+            'gateway_ref' => $gatewayRef,
             'amount_egp' => $plan->price_egp,
             'status' => 'pending',
         ]);
 
         if ($this->sandboxOutcome === 'success') {
+            if ($this->sandboxGateway === 'fawaterak' && ! app()->isProduction()) {
+                $verify = (new FawaterakService(['api_key' => '']))->verifyWebhook([
+                    'invoice_id' => $gatewayRef,
+                    'invoice_status' => 'paid',
+                    'paidAmount' => $plan->price_egp,
+                ]);
+                abort_unless($verify['verified'], 500);
+            }
+
             PaymobService::fulfillSubscription($payment);
             $invoice = (new SaasBillingService)->issueInvoice($payment->fresh());
             $afterCredits = $sandboxUser->fresh()->ai_credits_balance;
