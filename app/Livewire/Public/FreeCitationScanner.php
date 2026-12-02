@@ -208,6 +208,12 @@ class FreeCitationScanner extends Component
 
     public function quickCheckout()
     {
+        if (app()->isProduction() && Setting::get('commercial_payments_enabled', '0') !== '1') {
+            $this->errorMessage = 'المدفوعات التجارية غير مفعلة حالياً حتى نجاح اختبار Sandbox واعتماد الإطلاق.';
+
+            return null;
+        }
+
         $plan = Plan::find($this->selectedPlanId) ?? Plan::where('slug', 'pro')->first();
         if (! $plan) {
             return;
