@@ -13,10 +13,15 @@ class GeoAnalyticsService
      */
     public function getProjectAnalytics(Project $project): array
     {
-        $runs = PromptRun::whereHas('prompt', fn ($q) => $q->where('project_id', $project->id))
-            ->where('run_status', 'completed')
+        $allRuns = PromptRun::whereHas('prompt', fn ($q) => $q->where('project_id', $project->id))
             ->latest('run_at')
             ->get();
+
+        $failedRunsCount = $allRuns->where('run_status', 'failed')->count();
+        $totalAll = $allRuns->count();
+        $failureRate = $totalAll > 0 ? round(($failedRunsCount / $totalAll) * 100, 1) : 0.0;
+
+        $runs = $allRuns->where('run_status', 'completed')->where('search_mode', '!=', 'DEMO')->values();
 
         $totalRuns = $runs->count();
         $citedCount = $runs->where('url_cited', true)->count();
@@ -63,8 +68,10 @@ class GeoAnalyticsService
 
         return [
             'sample_size' => $totalRuns,
+            'failed_runs_count' => $failedRunsCount,
+            'failure_rate' => $failureRate,
             'measured_at' => $runs->first()?->run_at?->toIso8601String(),
-            'methodology' => 'مبني حصرياً على الفحوصات المكتملة (run_status=completed) والتحقق من الروابط المقتبسة فعلياً.',
+            'methodology' => 'مبني حصرياً على الفحوصات المكتملة (run_status=completed) واستبعاد الفحوص الفاشلة والتجريبية.',
             'ai_visibility_score' => (int) round(($citationRate * 0.7) + ($mentionRate * 0.3)),
             'citation_rate' => $citationRate,
             'brand_mention_rate' => $mentionRate,

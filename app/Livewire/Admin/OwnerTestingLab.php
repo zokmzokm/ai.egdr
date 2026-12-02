@@ -3,10 +3,15 @@
 namespace App\Livewire\Admin;
 
 use App\Models\AdminAuditLog;
+use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\Access\CreditService;
 use App\Services\Access\EntitlementService;
+use App\Services\Billing\SaasBillingService;
+use App\Services\Payment\PaymobService;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class OwnerTestingLab extends Component
@@ -68,21 +73,65 @@ class OwnerTestingLab extends Component
         $admin = auth()->user();
         abort_unless($admin?->is_admin, 403);
 
-        $plan = Plan::where('slug', $this->selectedPlanSlug)->first();
-        $amount = $plan?->price_egp ?? 0;
+        $plan = Plan::where('slug', $this->selectedPlanSlug)->first()
+            ?? Plan::first()
+            ?? Plan::create([
+                'name' => 'Sandbox Pro',
+                'slug' => 'sandbox-pro',
+                'price_egp' => 799,
+                'ai_credits_limit' => 200,
+            ]);
 
-        AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
+        // Isolated sandbox test user — never touches real customer records
+        $sandboxUser = User::firstOrCreate(
+            ['email' => 'sandbox-test@eyes.local'],
+            [
+                'name' => 'Sandbox Test Customer',
+                'password' => bcrypt(Str::random(24)),
+            ]
+        );
+        $beforeCredits = $sandboxUser->ai_credits_balance;
+
+        $payment = Payment::create([
+            'user_id' => $sandboxUser->id,
+            'plan_id' => $plan->id,
             'gateway' => $this->sandboxGateway,
-            'outcome' => $this->sandboxOutcome,
-            'plan_slug' => $this->selectedPlanSlug,
-            'amount_egp' => $amount,
-            'isolated' => true,
+            'gateway_ref' => 'SANDBOX-'.Str::upper(Str::random(8)),
+            'amount_egp' => $plan->price_egp,
+            'status' => 'pending',
         ]);
 
         if ($this->sandboxOutcome === 'success') {
-            $this->sandboxMessage = "✓ محاكاة دفع ناجحة عبر {$this->sandboxGateway} (Sandbox) بقيمة {$amount} ج.م — لم يتم خصم أي أموال حقيقية.";
+            PaymobService::fulfillSubscription($payment);
+            $invoice = (new SaasBillingService)->issueInvoice($payment->fresh());
+            $afterCredits = $sandboxUser->fresh()->ai_credits_balance;
+
+            // Also verify refund reconciliation in sandbox
+            $refunded = (new SaasBillingService)->refundPayment($payment->fresh());
+            $finalCredits = $sandboxUser->fresh()->ai_credits_balance;
+
+            AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
+                'gateway' => $this->sandboxGateway,
+                'outcome' => 'success_and_refund_verified',
+                'payment_id' => $payment->id,
+                'invoice_number' => $invoice->invoice_number,
+                'credits_before' => $beforeCredits,
+                'credits_after_fulfill' => $afterCredits,
+                'credits_after_refund' => $finalCredits,
+                'refund_status' => $refunded->status,
+            ]);
+
+            $this->sandboxMessage = "✓ دورة Sandbox كاملة عبر {$this->sandboxGateway}: تفعيل الاشتراك + شحن ({$beforeCredits}→{$afterCredits}) + فاتورة ({$invoice->invoice_number}) + استرداد كامل ({$finalCredits}).";
         } else {
-            $this->sandboxMessage = "✕ محاكاة فشل دفع عبر {$this->sandboxGateway} (Sandbox) — تم رفض التفعيل كما هو متوقع.";
+            $payment->update(['status' => 'failed']);
+            AdminAuditLog::record($admin, 'sandbox_payment_simulation', $admin->isSimulatingCustomer() ? 'customer_simulation' : 'owner_unlimited', [
+                'gateway' => $this->sandboxGateway,
+                'outcome' => 'failed_verified',
+                'payment_id' => $payment->id,
+                'credits_unchanged' => $sandboxUser->fresh()->ai_credits_balance,
+            ]);
+
+            $this->sandboxMessage = "✕ محاكاة فشل دفع عبر {$this->sandboxGateway} (Sandbox): بقي الرصيد {$sandboxUser->fresh()->ai_credits_balance} ولم يُفعّل الاشتراك.";
         }
     }
 

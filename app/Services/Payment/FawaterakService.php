@@ -73,7 +73,11 @@ class FawaterakService implements PaymentGateway
     public function initiatePayment(float $amountEgp, array $customerDetails, array $meta = []): array
     {
         if (empty($this->apiToken)) {
-            // Mock checkout response for testing / development without live credentials
+            if (app()->isProduction()) {
+                throw new RuntimeException('بوابة الدفع Fawaterak غير مفعلة في بيئة الإنتاج.');
+            }
+
+            // Mock checkout response for local testing / development without live credentials
             $mockInvoiceId = rand(100000, 999999);
 
             return [
@@ -160,6 +164,9 @@ class FawaterakService implements PaymentGateway
 
         $isPaid = in_array($status, ['paid', 'success', 'captured']);
 
+        $remoteAmount = null;
+        $remoteCurrency = $payload['currency'] ?? 'EGP';
+
         // Double-check with Fawaterak API server if token is configured
         $verified = false;
         if (! empty($this->apiToken)) {
@@ -172,6 +179,8 @@ class FawaterakService implements PaymentGateway
                 if ($checkRes->successful()) {
                     $remoteData = $checkRes->json('data') ?? [];
                     $remotePaid = ($remoteData['paid'] ?? 0) == 1 || strtolower($remoteData['status'] ?? '') === 'paid';
+                    $remoteAmount = isset($remoteData['total']) ? (float) $remoteData['total'] : ($payload['paidAmount'] ?? null);
+                    $remoteCurrency = $remoteData['currency'] ?? $remoteCurrency;
                     $verified = $remotePaid;
                     if ($remotePaid) {
                         $isPaid = true;
@@ -184,11 +193,14 @@ class FawaterakService implements PaymentGateway
         } else {
             // Fail-closed in production; allow local/testing without live token
             $verified = ! app()->isProduction() && $isPaid;
+            $remoteAmount = isset($payload['paidAmount']) ? (float) $payload['paidAmount'] : null;
         }
 
         return [
             'verified' => $verified && $isPaid,
             'payment_id' => (string) $invoiceId,
+            'amount_egp' => $remoteAmount !== null ? (float) $remoteAmount : null,
+            'currency' => (string) $remoteCurrency,
             'status' => ($verified && $isPaid) ? 'paid' : 'failed',
             'raw' => $payload,
         ];

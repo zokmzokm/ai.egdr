@@ -111,6 +111,9 @@ class RankTrackerService
 
             if ($snap->source === 'synthetic') {
                 $isSynthetic = true;
+                if (app()->isProduction()) {
+                    continue;
+                }
             }
 
             if ($snap->ai_overview_cited) {

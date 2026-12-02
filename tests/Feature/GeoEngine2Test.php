@@ -40,7 +40,7 @@ class GeoEngine2Test extends TestCase
         $runs = (new GeoMonitorService)->runPrompt($prompt);
         $this->assertCount(1, $runs);
         $this->assertSame('failed', $runs[0]->run_status);
-        $this->assertSame('failed', $runs[0]->data_source);
+        $this->assertSame('FAILED', $runs[0]->data_source);
         $this->assertEmpty($runs[0]->competitors);
         $this->assertSame(0, GeoFix::where('project_id', $project->id)->count());
     }

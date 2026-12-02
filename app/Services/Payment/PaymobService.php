@@ -44,7 +44,11 @@ class PaymobService implements PaymentGateway
     public function initiatePayment(float $amountEgp, array $customerDetails, array $meta = []): array
     {
         if (empty($this->apiKey)) {
-            // Mock checkout response for testing / development without live credentials
+            if (app()->isProduction()) {
+                throw new RuntimeException('بوابة الدفع Paymob غير مفعلة في بيئة الإنتاج.');
+            }
+
+            // Mock checkout response for local testing / development without live credentials
             return [
                 'redirect_url' => url('/billing/mock-paymob?amount='.$amountEgp),
                 'payment_id' => 'mock_paymob_'.uniqid(),
@@ -156,6 +160,8 @@ class PaymobService implements PaymentGateway
         return [
             'verified' => $verified && $success,
             'payment_id' => (string) $orderId,
+            'amount_egp' => isset($obj['amount_cents']) ? round(((float) $obj['amount_cents']) / 100, 2) : null,
+            'currency' => $obj['currency'] ?? 'EGP',
             'status' => ($verified && $success) ? 'paid' : 'failed',
             'raw' => $payload,
         ];

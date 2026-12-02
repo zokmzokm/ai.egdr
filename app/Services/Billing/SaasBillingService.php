@@ -10,6 +10,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class SaasBillingService
@@ -60,11 +61,43 @@ class SaasBillingService
     public function cancelSubscription(Subscription $subscription): Subscription
     {
         $subscription->update([
-            'status' => 'cancelled',
+            'status' => 'canceled',
+            'canceled_at' => now(),
             'auto_renew' => false,
         ]);
 
         return $subscription->fresh();
+    }
+
+    public function refundPayment(Payment $payment): Payment
+    {
+        return DB::transaction(function () use ($payment) {
+            $locked = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'refunded') {
+                return $locked;
+            }
+
+            $locked->update(['status' => 'refunded']);
+
+            if ($locked->subscription_id) {
+                Subscription::where('id', $locked->subscription_id)->update([
+                    'status' => 'canceled',
+                    'canceled_at' => now(),
+                    'auto_renew' => false,
+                ]);
+            }
+
+            Invoice::where('payment_id', $locked->id)->update(['status' => 'refunded']);
+
+            if ($locked->plan && $locked->user && ! $locked->user->is_admin) {
+                $deduct = min($locked->user->ai_credits_balance, $locked->plan->ai_credits_limit);
+                if ($deduct > 0) {
+                    $locked->user->decrement('ai_credits_balance', $deduct);
+                }
+            }
+
+            return $locked->fresh();
+        });
     }
 
     public function switchPlan(User $user, Plan $newPlan, string $cycle = 'monthly'): Subscription

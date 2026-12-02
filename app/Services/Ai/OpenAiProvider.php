@@ -84,30 +84,28 @@ class OpenAiProvider implements AiProvider
 
     public function inspectPresence(string $question, array $targetDomains = [], array $options = []): array
     {
-        // For general OpenAI chat, inspect answers for mentions and citations
+        // Standard chat completions without search tool cannot verify live web citations
         $res = $this->generate($question, $options);
         $answer = $res['text'];
 
         $brandMentioned = false;
-        $urlCited = false;
-        $citationUrl = null;
-
         foreach ($targetDomains as $td) {
-            if (str_contains(strtolower($answer), strtolower($td))) {
+            $clean = strtolower(preg_replace('/^www\./', '', (string) (parse_url($td, PHP_URL_HOST) ?: $td)));
+            if ($clean !== '' && str_contains(strtolower($answer), $clean)) {
                 $brandMentioned = true;
-                if (preg_match('/https?:\/\/[^\s\)\"\']+'.preg_quote($td, '/').'[^\s\)\"\']*/i', $answer, $m)) {
-                    $urlCited = true;
-                    $citationUrl = $m[0];
-                }
                 break;
             }
         }
 
         return [
             'answer' => $answer,
+            'search_mode' => 'LLM_ONLY',
+            'model' => $res['model'],
+            'cost_usd' => $res['cost_usd'],
             'brand_mentioned' => $brandMentioned,
-            'url_cited' => $urlCited,
-            'citation_url' => $citationUrl,
+            'url_cited' => false,
+            'citation_url' => null,
+            'citations' => [],
             'competitors' => [],
             'raw' => $res['raw'],
         ];

@@ -132,6 +132,8 @@ class GeminiAiProvider implements AiProvider
         ];
 
         $data = null;
+        $executedModel = $this->model;
+        $usedGroundingTool = false;
 
         $lastError = null;
         foreach ($candidateModels as $cm) {
@@ -140,14 +142,16 @@ class GeminiAiProvider implements AiProvider
 
             if ($response->successful()) {
                 $data = $response->json();
+                $executedModel = $cm;
+                $usedGroundingTool = true;
                 break;
             }
-            $lastError = "Model {$cm} with tool failed: HTTP " . $response->status() . " -> " . $response->body();
+            $lastError = "Model {$cm} with tool failed: HTTP ".$response->status().' -> '.$response->body();
         }
 
-        // If tools returned 429 quota or 400 not supported, fallback to asking Gemini directly to research and cite web sources
+        // If tools returned 429 quota or 400 not supported, fallback to direct LLM (explicitly marked LLM_ONLY)
         if (! $data) {
-            $promptDirect = "أجب بدقة وشمولية على هذا السؤال البحثي: '{$question}'. واذكر أهم المواقع والعيادات والمصادر العربية الموثوقة ذات الصلة.";
+            $promptDirect = "أجب بدقة وشمولية على هذا السؤال البحثي: '{$question}'.";
             $payloadDirect = [
                 'contents' => [
                     [
@@ -164,9 +168,11 @@ class GeminiAiProvider implements AiProvider
 
                 if ($response->successful()) {
                     $data = $response->json();
+                    $executedModel = $cm;
+                    $usedGroundingTool = false;
                     break;
                 }
-                $lastError = "Model {$cm} direct failed: HTTP " . $response->status() . " -> " . $response->body();
+                $lastError = "Model {$cm} direct failed: HTTP ".$response->status().' -> '.$response->body();
             }
         }
 
@@ -177,64 +183,53 @@ class GeminiAiProvider implements AiProvider
         $answer = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
         $grounding = $data['candidates'][0]['groundingMetadata'] ?? [];
         $searchChunks = $grounding['groundingChunks'] ?? [];
+        $usage = $data['usageMetadata'] ?? [];
+        $inTokens = (int) ($usage['promptTokenCount'] ?? 0);
+        $outTokens = (int) ($usage['candidatesTokenCount'] ?? 0);
+        $costUsd = ModelRegistry::estimateCostUsd($executedModel, $inTokens, $outTokens);
 
         $brandMentioned = false;
         $urlCited = false;
         $citationUrl = null;
+        $verifiedCitations = [];
         $competitors = [];
 
-        // Check citations in grounding metadata
-        foreach ($searchChunks as $chunk) {
-            $web = $chunk['web'] ?? null;
-            if ($web) {
-                $uri = $web['uri'] ?? '';
-                $title = $web['title'] ?? '';
+        // Extract verified citations strictly from provider groundingChunks using URL host parsing
+        if ($usedGroundingTool && ! empty($searchChunks)) {
+            foreach ($searchChunks as $chunk) {
+                $web = $chunk['web'] ?? null;
+                if (! $web || empty($web['uri'])) {
+                    continue;
+                }
+
+                $uri = (string) $web['uri'];
+                $title = (string) ($web['title'] ?? '');
+                $uriHost = strtolower(preg_replace('/^www\./', '', (string) parse_url($uri, PHP_URL_HOST)));
+                $verifiedCitations[] = $uri;
 
                 $isTarget = false;
                 foreach ($targetDomains as $td) {
-                    if (str_contains(strtolower($uri), strtolower($td))) {
+                    $cleanTarget = strtolower(preg_replace('/^www\./', '', (string) (parse_url($td, PHP_URL_HOST) ?: $td)));
+                    if ($cleanTarget !== '' && ($uriHost === $cleanTarget || str_ends_with($uriHost, '.'.$cleanTarget))) {
                         $isTarget = true;
                         $urlCited = true;
-                        $citationUrl = $uri;
+                        $citationUrl ??= $uri;
                         break;
                     }
                 }
 
-                if (! $isTarget && ! empty($uri)) {
+                if (! $isTarget) {
                     $competitors[] = [
-                        'title' => $title,
+                        'title' => $title ?: $uriHost,
                         'url' => $uri,
                     ];
                 }
             }
         }
 
-        // If grounding chunks didn't yield competitors, extract web links or named domains from answer text
-        if (empty($competitors) && ! empty($answer)) {
-            preg_match_all('#https?://[a-zA-Z0-9.-]+(?:/[^\s)\]<>"\'`]+)?#i', $answer, $urlMatches);
-            if (! empty($urlMatches[0])) {
-                foreach (array_unique($urlMatches[0]) as $foundUrl) {
-                    $isTarget = false;
-                    foreach ($targetDomains as $td) {
-                        if (str_contains(strtolower($foundUrl), strtolower($td))) {
-                            $isTarget = true;
-                            $urlCited = true;
-                            $citationUrl = $foundUrl;
-                            break;
-                        }
-                    }
-                    if (! $isTarget) {
-                        $parsedHost = parse_url($foundUrl, PHP_URL_HOST) ?: $foundUrl;
-                        $competitors[] = [
-                            'title' => $parsedHost,
-                            'url' => $foundUrl,
-                        ];
-                    }
-                }
-            }
-        }
         foreach ($targetDomains as $td) {
-            if (str_contains(strtolower($answer), strtolower($td))) {
+            $cleanTarget = strtolower(preg_replace('/^www\./', '', (string) (parse_url($td, PHP_URL_HOST) ?: $td)));
+            if ($cleanTarget !== '' && str_contains(strtolower($answer), $cleanTarget)) {
                 $brandMentioned = true;
                 break;
             }
@@ -244,11 +239,19 @@ class GeminiAiProvider implements AiProvider
             $brandMentioned = true;
         }
 
+        $searchMode = ($usedGroundingTool && ! empty($searchChunks))
+            ? 'VERIFIED_SEARCH_GROUNDED'
+            : 'LLM_ONLY';
+
         return [
             'answer' => $answer,
+            'search_mode' => $searchMode,
+            'model' => $executedModel,
+            'cost_usd' => $costUsd,
             'brand_mentioned' => $brandMentioned,
             'url_cited' => $urlCited,
             'citation_url' => $citationUrl,
+            'citations' => array_values(array_unique($verifiedCitations)),
             'competitors' => array_slice($competitors, 0, 10),
             'raw_grounding' => $grounding,
         ];

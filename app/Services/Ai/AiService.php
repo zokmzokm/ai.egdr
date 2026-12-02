@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Access\CreditService;
 use Exception;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 
 class AiService
@@ -123,6 +124,14 @@ class AiService
         $reservation = null;
 
         if ($user && $requiredCredits > 0) {
+            if (! $user->isOwnerUnlimited()) {
+                $rateKey = 'ai-exec:'.$user->id;
+                if (RateLimiter::tooManyAttempts($rateKey, 30)) {
+                    throw new RuntimeException('تم تجاوز حد طلبات الذكاء الاصطناعي في الدقيقة. يرجى الانتظار قليلاً.');
+                }
+                RateLimiter::hit($rateKey, 60);
+            }
+
             if (! $creditService->hasCredits($user, $requiredCredits)) {
                 throw new RuntimeException('رصيدك من نقاط الذكاء الاصطناعي لا يكفي لإتمام هذه العملية.');
             }

@@ -52,7 +52,7 @@ class SerpService implements SerpProvider
             ->with('results')
             ->first();
 
-        if ($cachedSnapshot) {
+        if ($cachedSnapshot && ! (app()->isProduction() && $cachedSnapshot->provider === 'synthetic')) {
             return [
                 'from_cache' => true,
                 'snapshot_id' => $cachedSnapshot->id,
@@ -70,7 +70,11 @@ class SerpService implements SerpProvider
 
         // 3. Fetch from DataForSEO API
         if (empty($this->login) || empty($this->password)) {
-            // If no credentials configured yet, generate synthetic SERP for offline testing
+            if (app()->isProduction()) {
+                throw new RuntimeException('مزود بيانات نتائج البحث (SERP Provider) غير مُعد في بيئة الإنتاج.');
+            }
+
+            // Local / testing fallback only
             return $this->generateSyntheticSerp($keyword, $locationCode, $languageCode);
         }
 

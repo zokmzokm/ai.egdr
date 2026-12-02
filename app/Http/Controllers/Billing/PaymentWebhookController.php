@@ -36,8 +36,16 @@ class PaymentWebhookController extends Controller
             })
             ->first();
 
-        if ($payment && $payment->status !== 'paid') {
-            PaymobService::fulfillSubscription($payment);
+        if ($payment) {
+            if (($result['amount_egp'] ?? null) !== null && abs((float) $result['amount_egp'] - (float) $payment->amount_egp) >= 0.01) {
+                return response()->json(['status' => 'rejected', 'message' => 'Amount mismatch'], 400);
+            }
+            if (strtoupper((string) ($result['currency'] ?? 'EGP')) !== 'EGP') {
+                return response()->json(['status' => 'rejected', 'message' => 'Currency mismatch'], 400);
+            }
+            if ($payment->status !== 'paid') {
+                PaymobService::fulfillSubscription($payment);
+            }
         }
 
         return response()->json([
@@ -68,8 +76,16 @@ class PaymentWebhookController extends Controller
             ->where('gateway_ref', $result['payment_id'])
             ->first();
 
-        if ($payment && $payment->status !== 'paid') {
-            PaymobService::fulfillSubscription($payment);
+        if ($payment) {
+            if (($result['amount_egp'] ?? null) !== null && abs((float) $result['amount_egp'] - (float) $payment->amount_egp) >= 0.01) {
+                return response()->json(['status' => 'rejected', 'message' => 'Amount mismatch'], 400);
+            }
+            if (strtoupper((string) ($result['currency'] ?? 'EGP')) !== 'EGP') {
+                return response()->json(['status' => 'rejected', 'message' => 'Currency mismatch'], 400);
+            }
+            if ($payment->status !== 'paid') {
+                PaymobService::fulfillSubscription($payment);
+            }
         }
 
         return response()->json([

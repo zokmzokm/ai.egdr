@@ -46,6 +46,12 @@ class PricingPlans extends Component
 
     public function selectPlan(int $planId)
     {
+        if (auth()->check() && auth()->user()->isOwnerUnlimited()) {
+            session()->flash('success', 'أنت في وضع المالك غير المحدود (Owner Unlimited Mode) — جميع المميزات مفتوحة مجاناً دون الحاجة للاشتراك.');
+
+            return null;
+        }
+
         $this->selectedPlanId = $planId;
         if (! auth()->check()) {
             return redirect()->route('register', [

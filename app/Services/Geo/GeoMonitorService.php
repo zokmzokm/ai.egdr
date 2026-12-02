@@ -21,13 +21,12 @@ class GeoMonitorService
         $runs = [];
 
         foreach ($engines as $eng) {
-            $searchMode = in_array($eng, ['perplexity', 'gemini'], true) ? 'search_grounded' : 'llm_only';
             $runData = [
                 'prompt_id' => $prompt->id,
                 'engine' => $eng,
                 'model' => null,
-                'search_mode' => $searchMode,
-                'data_source' => $searchMode === 'search_grounded' ? 'live_grounded' : 'live_llm',
+                'search_mode' => 'UNAVAILABLE',
+                'data_source' => 'UNAVAILABLE',
                 'run_status' => 'completed',
                 'api_cost_usd' => 0,
                 'brand_mentioned' => false,
@@ -42,17 +41,25 @@ class GeoMonitorService
                 $provider = AiService::resolveProvider($eng);
                 $inspection = $provider->inspectPresence($prompt->question, $targetDomains);
 
+                $actualMode = $inspection['search_mode'] ?? 'LLM_ONLY';
+                $runData['search_mode'] = $actualMode;
+                $runData['data_source'] = $actualMode;
                 $runData['answer'] = $inspection['answer'] ?? ($inspection['response_text'] ?? '');
                 $runData['brand_mentioned'] = (bool) ($inspection['brand_mentioned'] ?? false);
-                $runData['url_cited'] = (bool) ($inspection['url_cited'] ?? false);
-                $runData['citation_url'] = $inspection['citation_url'] ?? null;
+                $runData['url_cited'] = $actualMode === 'VERIFIED_SEARCH_GROUNDED'
+                    ? (bool) ($inspection['url_cited'] ?? false)
+                    : false;
+                $runData['citation_url'] = $runData['url_cited'] ? ($inspection['citation_url'] ?? null) : null;
                 $runData['competitors'] = $inspection['competitors'] ?? [];
-                $runData['verified_citations'] = $inspection['citations'] ?? ($runData['citation_url'] ? [$runData['citation_url']] : []);
+                $runData['verified_citations'] = $actualMode === 'VERIFIED_SEARCH_GROUNDED'
+                    ? ($inspection['citations'] ?? ($runData['citation_url'] ? [$runData['citation_url']] : []))
+                    : [];
                 $runData['model'] = $inspection['model'] ?? null;
                 $runData['api_cost_usd'] = (float) ($inspection['cost_usd'] ?? 0);
             } catch (Exception $e) {
                 $runData['run_status'] = 'failed';
-                $runData['data_source'] = 'failed';
+                $runData['search_mode'] = 'FAILED';
+                $runData['data_source'] = 'FAILED';
                 $runData['answer'] = 'تعذر إتمام الفحص: '.$e->getMessage();
             }
 
