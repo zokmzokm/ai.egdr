@@ -13,3 +13,6 @@ Schedule::command('queue:work --stop-when-empty --max-time=50')
     ->everyMinute()
     ->withoutOverlapping()
     ->runInBackground();
+
+// Prune failed jobs older than 7 days
+Schedule::command('queue:prune-failed --hours=168')->daily();

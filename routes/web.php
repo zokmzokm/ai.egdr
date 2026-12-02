@@ -120,6 +120,24 @@ Route::middleware('auth')->group(function () {
     // Eyes Autopilot Route
     Route::get('/projects/{project}/autopilot', AutopilotCenter::class)->name('projects.autopilot');
 
+    // Reports & Export Routes (M12)
+    Route::get('/projects/{project}/reports/csv', function (Project $project) {
+        abort_unless($project->user_id === auth()->id() || auth()->user()->isOwnerUnlimited(), 403);
+        $csv = (new \App\Services\Reports\ReportCenterService)->exportCsv($project);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="eyes-report-'.$project->id.'.csv"',
+        ]);
+    })->name('projects.reports.csv');
+
+    Route::get('/projects/{project}/reports/html', function (Project $project) {
+        abort_unless($project->user_id === auth()->id() || auth()->user()->isOwnerUnlimited(), 403);
+        $html = (new \App\Services\Reports\ReportCenterService)->exportPrintableHtml($project);
+
+        return response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']);
+    })->name('projects.reports.html');
+
     // llms.txt & llms-full.txt Generator Route
     Route::get('/projects/{project}/llms.txt', function (Project $project) {
         if ($project->user_id !== auth()->id() && ! auth()->user()->is_admin) {
