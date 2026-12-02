@@ -18,6 +18,18 @@
         </div>
     @endif
 
+    @if ($selectedProject && $selectedProject->keywords->isEmpty())
+        <!-- Onboarding Guide -->
+        <div class="p-5 rounded-3xl bg-gradient-to-r from-indigo-950/60 via-slate-900 to-cyan-950/40 border border-indigo-500/30 space-y-3">
+            <div class="text-sm font-black text-white">🚀 خطة البدء السريع (Onboarding)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/30 text-emerald-300 font-bold">✓ 1. تم إضافة موقعك ({{ $selectedProject->domain }})</div>
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-indigo-500/30 text-indigo-200 font-bold">2. أضف أول كلمة مفتاحية مستهدفة بالأسفل</div>
+                <div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-slate-300 font-bold">3. شغّل التدقيق التقني ورصد GEO واكتشف الفرص</div>
+            </div>
+        </div>
+    @endif
+
     <!-- Create Project Modal / Drawer -->
     @if ($showCreateModal)
         <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 border border-indigo-500/40 shadow-2xl">

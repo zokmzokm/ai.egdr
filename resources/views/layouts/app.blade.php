@@ -11,7 +11,15 @@
 
     <style>
         body { font-family: 'Cairo', sans-serif; }
+        html.eyes-light body { background-color: #f8fafc; color: #0f172a; }
+        html.eyes-light header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
+        html.eyes-light footer { border-color: #e2e8f0; color: #475569; }
     </style>
+    <script>
+        if (localStorage.getItem('eyes_theme') === 'light') {
+            document.documentElement.classList.add('eyes-light');
+        }
+    </script>
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -62,7 +70,8 @@
     @endif
 
     <!-- Navbar -->
-    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50">
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-50"
+            x-data="{ mobileNav: false, isLight: document.documentElement.classList.contains('eyes-light'), toggleTheme() { this.isLight = !this.isLight; document.documentElement.classList.toggle('eyes-light', this.isLight); localStorage.setItem('eyes_theme', this.isLight ? 'light' : 'dark'); } }">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-8">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
@@ -104,6 +113,14 @@
 
             <!-- User Credits & Profile -->
             <div class="flex items-center gap-3">
+                <button type="button" @click="toggleTheme()" title="تبديل الوضع الليلي / النهاري"
+                    class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition cursor-pointer">
+                    <span x-show="!isLight">☀️</span>
+                    <span x-show="isLight" x-cloak>🌙</span>
+                </button>
+                <button type="button" @click="mobileNav = !mobileNav" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-sm cursor-pointer" aria-label="القائمة">
+                    ☰
+                </button>
                 @auth
                     @if (auth()->user()->isOwnerUnlimited())
                         <!-- Super Admin Unlimited Mode Badge (No Paywall / No Top-up CTA) -->
@@ -159,6 +176,19 @@
                     </a>
                 @endauth
             </div>
+        </div>
+
+        <!-- Mobile Responsive Navigation Drawer -->
+        <div x-show="mobileNav" x-cloak class="md:hidden border-t border-slate-800 bg-slate-900 px-6 py-4 space-y-2 text-sm font-bold text-slate-300">
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">🏠 الموقع الرئيسي</a>
+            <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">🌐 مشاريعي</a>
+            <a href="{{ route('articles.index') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">✍️ استوديو المحتوى</a>
+            <a href="{{ route('public.analytics') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">📊 تحليل الموقع</a>
+            <a href="{{ route('pricing') }}" class="block px-3 py-2 rounded-xl hover:bg-slate-800">💳 الباقات والاشتراك</a>
+            @if (auth()->user()?->is_admin)
+                <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl text-cyan-300 hover:bg-slate-800">🛡️ لوحة الإدارة</a>
+                <a href="{{ route('admin.testing-lab') }}" class="block px-3 py-2 rounded-xl text-emerald-300 hover:bg-slate-800">🧪 مختبر المالك</a>
+            @endif
         </div>
     </header>
 
